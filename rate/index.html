@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>カジノの両替レート</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style>
+:root{--bg:#fff3f7;--card:#fff;--ink:#5a2f40;--sub:#8d6071;--top:#ffcfde;--pick:#ffa9c4;--on:#5a2038;--mid:#ffe3ec;--deep:#b03a68;color-scheme:light}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.65 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Hiragino Sans",sans-serif}
+h1,h2,p,ul{margin:0;padding:0}
+header{background:var(--top);padding:30px 20px 24px}header>div,main{max-width:560px;margin:auto}
+h1{font-size:clamp(28px,7.6vw,40px);line-height:1.2;margin-bottom:8px}
+main{padding:16px 16px 48px}h2{font-size:18px;line-height:1.4}
+.card{background:var(--card);border-radius:20px;padding:16px 18px;margin-bottom:12px}
+.imp{background:var(--mid)}.s{font-size:14px;color:var(--sub)}
+select{appearance:none;-webkit-appearance:none;width:100%;min-height:48px;margin:4px 0 14px;padding:0 44px 0 18px;border:0;border-radius:99px;color:var(--on);font-family:inherit;font-weight:700;font-size:17px;background:var(--mid) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' fill='none' stroke='%23b03a68' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M2 2l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 18px center}select:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+button{font:inherit;font-weight:700;color:var(--deep);background:var(--mid);border:0;border-radius:99px;min-height:44px;padding:0 16px;cursor:pointer}
+button[aria-pressed=true]{background:var(--pick);color:var(--on)}
+.dir button{padding:0 6px;white-space:nowrap;font-size:clamp(13px,4vw,16px)}td{white-space:nowrap;padding-left:10px}.dir{display:grid;grid-template-columns:1fr 1fr;background:var(--mid);border-radius:99px;margin:0 0 16px}
+label{display:block;font-weight:700}
+.in{display:flex;align-items:baseline;gap:10px;border-bottom:3px solid var(--pick)}
+input{flex:1;min-width:0;width:100%;border:0;background:none;color:var(--ink);font:700 32px/1.4 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;text-align:right;padding:4px 0;font-variant-numeric:tabular-nums}
+input:focus{outline:0}.in:focus-within{border-color:var(--deep)}.in span{font-weight:700;white-space:nowrap}
+.out{margin-top:16px;text-align:right}.out b{display:block;font-size:clamp(26px,9vw,40px);line-height:1.3;color:var(--deep);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}th,td{padding:10px 0;border-top:2px dotted var(--mid);text-align:right}th{text-align:left;font-weight:700}
+thead th{border:0;font-size:13px;color:var(--sub);padding:4px 0}thead th+th{text-align:right}
+ul{list-style:none}li{padding:10px 0;border-top:2px dotted var(--mid)}li:first-child{border:0}li:last-child{padding-bottom:0}
+.line{display:grid;place-items:center;min-height:54px;border-radius:99px;background:var(--pick);color:var(--on);font-weight:700;font-size:17px;text-decoration:none;margin-top:12px}
+button:focus-visible,a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
+.note{font-size:14px;color:var(--sub);margin-top:22px}
+</style>
+</head>
+<body>
+<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
+<header><div><h1>カジノの両替レート</h1><p id="at"></p></div></header>
+<main>
+<div class="card imp" id="old" hidden><h2>今日のレートではありません</h2><p>計算は目安としてご覧ください。<br>今日のレートは、LINEでお気軽にどうぞ。</p></div>
+<div id="on">
+<div class="card">
+<label for="cur">通貨</label><select id="cur"></select>
+<div class="dir" role="group" aria-label="計算の向き"><button id="d0"></button><button id="d1"></button></div>
+<label for="amt">金額</label>
+<div class="in"><input id="amt" inputmode="numeric" autocomplete="off" value="100,000"><span id="u"></span></div>
+<div class="out" aria-live="polite"><span class="s">およそ</span><b id="res"></b><p class="s" id="how"></p></div>
+</div>
+<div class="card"><h2>レート一覧</h2><p class="s">単位はウォンです。</p><table><thead><tr><th>通貨</th><th>ウォンに替える</th><th id="sh">ウォンから戻す</th></tr></thead><tbody id="all"></tbody></table></div>
+</div>
+<div class="card" id="off" hidden><h2>レートは準備中です</h2><p>今日のレートは、LINEでお気軽にどうぞ。</p></div>
+<div class="card"><h2>両替するときに</h2><ul><li>現金でチップを買ったときのレートは、<br>7日間そのまま使えます。</li><li>円に戻すときは、レシートが必要です。<br>なくさないように保管してください。</li></ul></div>
+<div class="card imp"><h2>わからないことがあれば</h2><a class="line" href="https://line.me/R/oaMessage/%40298kqlaa/?%E4%BB%8A%E6%97%A5%E3%81%AE%E3%83%AC%E3%83%BC%E3%83%88%E3%82%92%E6%95%99%E3%81%88%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82" target="_blank" rel="noopener">ErikaにLINEする</a></div>
+<p class="note">実際のレートと金額は、両替するときに<br>カジノのキャッシャーでご確認ください。<br>カジノクラブ担当のErikaがまとめたページで、カジノの公式ページではありません。</p>
+</main>
+<script id="state" type="application/json">{"at":"2026-12-24","until":"2026-12-27","r":[["JPY",1,8.04,8.41],["USD",1,1301,1361],["TWD",1,37.26,43.70],["HKD",1,165,174],["CNY",1,189,211],["SGD",1,997.76,1048.96],["EUR",1,1386.11,1456.67],["GBP",1,1655.85,1740.50],["CAD",1,903.78,949.97],["AUD",1,844.19,887.34],["THB",1,36.17,41.62],["MYR",1,292.29,340.16]]}</script>
+<script>
+// at=レート表の日付(YYYY-MM-DD)、until=そのレートを使える最後の日（なければ、金曜は日曜まで、ほかはその日だけ。祝日が続くときに書く）、r=[通貨コード, 単位, ウォンに替えるレート, 戻すレート(なければnull)]。例 ["JPY",100,900,920]
+const S=JSON.parse(document.getElementById('state').textContent),$=i=>document.getElementById(i);
+const N={JPY:['日本円','円'],USD:['米ドル','ドル'],TWD:['台湾ドル','台湾ドル'],HKD:['香港ドル','香港ドル'],CNY:['中国元','元'],SGD:['シンガポールドル','SGドル'],EUR:['ユーロ','ユーロ'],GBP:['英ポンド','ポンド'],CAD:['カナダドル','カナダドル'],AUD:['オーストラリアドル','豪ドル'],THB:['タイバーツ','バーツ'],MYR:['マレーシアリンギット','リンギット']};
+const f=n=>Math.floor(n+1e-6).toLocaleString('ja-JP'),r2=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:4});
+let c=0,d=0;
+const conv=v=>{const [,u,b,s]=S.r[c];return d?v/(s||b)*u:v*b/u};
+function draw(){
+  const [k,u,b,s]=S.r[c],n=N[k]||[k,k],a=d?'ウォン':n[1],z=d?n[1]:'ウォン';
+  $('d0').textContent=n[1]+' → ウォン';$('d1').textContent='ウォン → '+n[1];
+  $('d0').setAttribute('aria-pressed',!d);$('d1').setAttribute('aria-pressed',!!d);
+  $('u').textContent=a;const v=+$('amt').value.replace(/\D/g,'')||0;
+  $('res').textContent=f(conv(v))+z;
+  $('how').textContent=u+n[1]+' = '+r2(d?(s||b):b)+'ウォン'+(d&&!s?'（ウォンに替えたときのレートで計算）':'');
+}
+const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
+if(S.r.length&&S.at){
+  const D=x=>new Date(x+'T00:00Z'),day=x=>`${D(x).getUTCMonth()+1}月${D(x).getUTCDate()}日（${'日月火水木金土'[D(x).getUTCDay()]}）`;
+  const end=[S.until||'',new Date(+D(S.at)+(D(S.at).getUTCDay()===5?2:0)*864e5).toISOString().slice(0,10)].sort()[1],ok=today<=end;
+  $('at').innerHTML=ok&&today>S.at?`今日 ${day(today)}のレートです。<br><span class="s">レート表の日付は${day(S.at)}です。<br>土日や祝日は、前の平日のレートのままです。</span>`:`${ok?'今日 ':''}${day(S.at)}のレートです。`;
+  $('old').hidden=ok;
+  $('cur').innerHTML=S.r.map((x,i)=>`<option value="${i}">${(N[x[0]]||[x[0]])[0]}（${x[0]}）</option>`).join('');
+  $('cur').onchange=e=>{c=+e.target.value;start()};
+  const any=S.r.some(x=>x[3]);$('sh').hidden=!any;
+  $('all').innerHTML=S.r.map(x=>`<tr><th>${x[1]}${(N[x[0]]||[0,x[0]])[1]}</th><td>${r2(x[2])}</td>${any?`<td>${x[3]?r2(x[3]):'—'}</td>`:''}</tr>`).join('');
+  function start(){$('amt').value=f(d?1e6:S.r[c][0]==='JPY'?1e5:1000);draw()}
+  $('d0').onclick=()=>{d=0;start()};$('d1').onclick=()=>{d=1;start()};
+  $('amt').oninput=e=>{const v=e.target.value.normalize('NFKC').replace(/\D/g,'').slice(0,12);e.target.value=v?(+v).toLocaleString('ja-JP'):'';draw()};
+  $('amt').onfocus=e=>e.target.select();
+  start();
+}else{$('at').textContent='円やドルが、何ウォンになるかの目安です。';$('on').hidden=true;$('off').hidden=false}
+</script>
+</body>
+</html>

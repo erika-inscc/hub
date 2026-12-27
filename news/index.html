@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>インスパイアのお知らせ</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="css">
+:root{color-scheme:light;--bg:#fff3f7;--card:#fff;--ink:#5a2f40;--sub:#8d6071;--top:#ffcfde;--ok:#00796a;--few:#b05a00;--full:#806b74;--pick:#ffa9c4;--on:#5a2038;--mid:#ffe3ec;--deep:#b03a68;}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+header{background:var(--top);color:var(--ink);padding:28px max(5vw,16px) 26px}
+header>div,main{max-width:1100px;margin:auto}
+p{margin:0}
+.upd{margin-top:8px;font-size:14px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:1px}
+small{font-size:.8em;font-weight:500;opacity:.8;margin-left:1px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -6px 24px #ff8fb340;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+.bar>div{max-width:640px;margin:auto}
+.bar strong{display:block;font-size:18px;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.b{flex:1 1 auto;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid var(--pick);background:none;color:var(--deep);font-weight:700;text-align:center;text-decoration:none;display:grid;place-items:center}
+.b.main,.b[aria-pressed=true]{background:var(--pick);color:var(--on)}
+.b:disabled{opacity:.5}
+.edit{margin-top:16px;border-color:#fff;background:#fff;display:inline-grid}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{padding:22px 16px 40px}main:has(+.bar){padding-bottom:210px}
+.note{margin:14px auto 0;font-size:15px;color:var(--sub);max-width:42em}
+h1{font-size:clamp(28px,7.4vw,44px);line-height:1.15;margin:0 0 10px;font-weight:700}
+.nx{margin-top:14px;background:#fff;border-radius:16px;padding:10px 16px;max-width:560px}.nx b{display:block;font-size:19px;line-height:1.35}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}.tabs .b{flex:0 1 auto;padding:6px 14px;min-height:44px;background:var(--card);font-size:15px}.tabs .b[aria-pressed=true]{background:var(--pick)}
+h2{font-size:22px;line-height:1.3;margin:26px 0 10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px}
+article{background:var(--card);border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;font-size:15px;line-height:1.6}
+.top{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.c{background:var(--mid);border-radius:99px;padding:2px 12px}[data-c="0"] .c{background:var(--top)}[data-c="2"] .c{background:#ffe9c9}[data-c="3"] .c{background:#f6dfe0}[data-c="4"] .c{background:#e6def5}[data-c="5"] .c{background:#dce8f7}[data-c="6"] .c{background:#f3e6d6}[data-c="7"] .c{background:#ffdcd2}[data-c="8"] .c{background:#dcefe9}
+.b2{padding:2px 0;color:var(--sub)}.b2.hot{color:var(--deep)}
+h3{font-size:18px;line-height:1.4;margin:8px 0 2px}
+.when{font-weight:700;color:var(--deep);margin-bottom:6px}
+.menu{margin-top:8px;border-top:2px dotted var(--mid)}.menu summary{min-height:44px;display:flex;align-items:center;font-weight:700;color:var(--deep);cursor:pointer}.menu summary::after{content:"＋";margin-left:auto}.menu[open] summary::after{content:"−"}.menu h4{margin:14px 0 4px;font-size:15px;color:var(--on);background:var(--mid);border-radius:10px;padding:4px 12px}.menu div{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 0;border-bottom:2px dotted var(--mid)}.menu b{line-height:1.4;overflow-wrap:anywhere}.menu .pr{text-align:right;font-size:14px;white-space:nowrap}.menu div p+p{grid-column:1/-1;font-size:14px;color:var(--sub)}.menu>p{font-size:13px;color:var(--sub);margin-top:10px}
+.who{margin-top:6px;font-size:14px;color:var(--sub)}
+.links{margin-top:auto;padding-top:8px;display:flex;flex-wrap:wrap;gap:0 20px}.links a{color:var(--deep);font-weight:700;display:inline-grid;align-items:center;min-height:44px;text-underline-offset:4px}.links .src{font-weight:500;color:var(--sub)}
+form{background:var(--card);border-radius:20px;padding:4px 18px 18px;max-width:640px;margin:auto;display:grid;gap:14px}
+label{display:grid;gap:4px;font-size:14px;font-weight:700}input,select,textarea{font:500 16px/1.5 inherit;font-family:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--mid);border-radius:12px;padding:9px 12px;width:100%;min-height:46px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.wx{background:var(--card);border-radius:20px;padding:14px 16px 12px;margin-bottom:18px}.wt{display:flex;align-items:center;gap:14px}.wt svg{flex:none}.wt h2{font-size:18px;margin:0}.wt p{font-size:15px;line-height:1.5}.deg b{font-size:26px}
+.wd{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;margin-top:12px;padding-top:12px;border-top:2px dotted var(--top)}.wd>div{display:grid;justify-items:center;line-height:1.35;font-size:14px}.wd span{font-size:13px;color:var(--sub);white-space:nowrap}.wd span small{display:block}.wd svg{max-width:100%}.wd .pop{color:#2f74a8}
+.wx i{font-family:-apple-system,Roboto,Arial,sans-serif;font-style:normal}
+.cr{font-size:13px;color:var(--sub);margin-top:8px}
+.none{margin-top:26px}.note{margin-top:28px}
+</style>
+</head>
+<body>
+<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
+<div id="root"></div>
+<script id="state" type="application/json">{"items": [{"c": "カジノクラブ", "n": "年末年始 ホテル1泊無料", "s": "2026-12-19", "e": "2027-01-11", "t": "50万円相当以上のバイインで、INSPIREホテルのデラックスルームが1泊無料になります。バカラかブラックジャックを、10万ウォンのベットで3時間以上プレイするのが条件です。年末年始はお部屋に限りがあるので、お早めにご相談ください。", "w": "INSPIREに来たことがあるカジノクラブ会員の方", "u": "https://inspire-vip.jp/news/newyear-campaign-2026/"}, {"c": "カジノクラブ", "n": "スロット・ETGでホテル1泊無料", "s": "", "e": "", "t": "50万円相当以上のバイインで、デラックスルームが1泊無料になります。1万ウォンのベットで3時間以上プレイするか、15,000ポイント以上の獲得が条件です。35,000ポイントで2泊目も無料になります。", "w": "INSPIREに来たことがあるカジノクラブ会員の方", "u": "https://inspire-vip.jp/campaign/slot-hotelcampaign/"}, {"c": "カジノクラブ", "n": "ポイントプログラム", "s": "", "e": "", "t": "プレイで貯まるポイントに応じて、ホテル宿泊や館内で使えるルームチャージなどの特典があります。目安は35,000ポイントで1泊です。ポイントは、その滞在中に貯めた分で判定します。", "w": "カジノクラブ経由で会員登録とご予約をされた方（ポーカーは対象外）", "u": "https://inspire-vip.jp/campaign/pointprogram/"}, {"c": "カジノクラブ", "n": "提携の換金所が移転しました", "s": "", "e": "", "t": "DOLPHIN MONEY EXCHANGEが、カジノ裏側（ミナギ側）の出口を出た先、ゲームセンター「ZZANG LAND」の奥に移りました。営業時間は10:00〜22:00です。深夜に換金したい方は、事前にお知らせください。", "w": "", "u": "https://inspire-vip.jp/news/dolphin-exchange-relocation/"}, {"c": "DAIA HOUSE", "n": "DAIA HOUSE", "s": "", "e": "", "t": "カジノ会員の方だけが入れる、中華レストラン。中華料理をベースに、日本の方にも合うお料理をご用意しています。事前予約制なので、ご希望の日時をErikaにお知らせください。", "w": "カジノ会員の方", "u": ""}, {"c": "ULTRA LOUNGE", "n": "ULTRA LOUNGE", "s": "", "e": "", "t": "お酒と音楽を楽しめる大人のラウンジ。週末はショー「ULTRA SHOW CLUB」を開催しています。18:00〜翌2:00（ラストオーダー1:30）で、入り口はロタンダの2階です。通常の日は入場無料、カクテルは22,000ウォンからです。イベントの日は入場料が変わることがあります。", "w": "", "u": "https://www.instagram.com/ultralounge_jp/"}, {"c": "ULTRA LOUNGE", "n": "大みそかのDJパーティー「THE NIGHT BETWEEN」", "s": "2026-12-31", "e": "2026-12-31", "t": "DJの音楽とシャンパンで新年を迎える、大みそかの夜のイベントです。テーマカラーはゴールドとブラック。時間と料金は、Instagramでご確認ください。", "w": "", "u": "https://www.instagram.com/ultralounge_jp/"}, {"c": "YYPC", "n": "YYPC（YY Poker Club）", "s": "", "e": "", "t": "INSPIREの中にあるポーカールーム。リングゲームはブラインド2,000／3,000ウォンから、バイインは200,000ウォンから参加できます。トーナメントの日程は、Instagramで確認できます。", "w": "韓国籍以外の19歳以上の方（パスポートが必要です）", "u": "https://www.instagram.com/yy.poker/"}, {"c": "イベント", "n": "オーロラ・クリスマスマーケット", "s": "2026-12-18", "e": "2026-12-27", "t": "オーロラの映像の中に、雑貨やギフトのお店が並びます。10:00〜22:00。", "w": "", "u": "https://www.dhnews.co.kr/news/view/1065576970520947"}, {"c": "イベント", "n": "カウントダウンライブ 2027", "s": "2026-12-31", "e": "2027-01-01", "t": "12/31の22:30から、オーロラで無料ライブ。Dynamic Duoなどが出演し、23:59から新年のカウントダウンをします。12/31にご宿泊の方にはドリンク券が付きます。", "w": "", "u": "https://www.sukbakmagazine.com/news/articleView.html?idxno=70271"}, {"c": "イベント", "n": "新年のメディアアート", "s": "2027-01-01", "e": "", "t": "オーロラとロタンダの映像が新年バージョンに変わります。ロタンダでは毎時30分に、時計台と花火のショーが見られます。", "w": "", "u": "https://www.sukbakmagazine.com/news/articleView.html?idxno=70271"}, {"c": "カジノ", "n": "ご愛顧感謝 抽選会", "s": "2026-12-21", "e": "2027-01-04", "t": "毎日21:00に抽選会があります。", "w": "シグネチャー、シグネチャー ゴールド会員の方", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/year-end-daily-lucky-draw"}, {"c": "カジノ", "n": "Cash Mountain Lucky Draw", "s": "2026-10-01", "e": "2027-01-01", "t": "期間中のプレイに応じて参加できる抽選イベントです。", "w": "カードの種類など条件があります", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/cash-mountain-lucky-draw"}, {"c": "カジノ", "n": "週間スロットレース", "s": "2026-12-07", "e": "2027-01-12", "t": "スロットのポイントで、毎週の上位10名を競います。", "w": "カードの種類など条件があります", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/weekly-slot-racing"}, {"c": "カジノ", "n": "友達バカラ大会", "s": "2026-11-02", "e": "2027-03-01", "t": "2人1組で参加するバカラ大会。月曜の20:00から。次の予選は1/4、1/18、2/1、2/15、決勝は3/1です。", "w": "シグネチャー、シグネチャー ゴールド会員の方（ポイントの条件あり）", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/duet-baccarat-tournament"}, {"c": "カジノ", "n": "木曜・ポイントバカラ大会", "s": "2027-01-07", "e": "2027-12-16", "t": "木曜の20:00から。最初のシーズンは、予選が1/7、1/14、1/21、1/28、2/4、決勝が2/18です。", "w": "シグネチャー、シグネチャー ゴールド会員の方", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/2027-thursday-baccarat-tournament"}, {"c": "カジノ", "n": "ETGルーレット大会", "s": "2027-01-16", "e": "2027-12-04", "t": "土曜の15:00から。1月は16日と30日、2月は13日と27日、3月は13日と27日です。", "w": "シグネチャー、シグネチャー ゴールド会員の方", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/inspire-etg-roulette-tournament"}, {"c": "カジノ", "n": "ジャックポット税金還元キャンペーン", "s": "2027-01-01", "e": "", "t": "ジャックポットが当たったときの税金に相当する分を、ゲームポイントで受け取れます。", "w": "カードの種類など条件があります", "u": "https://www.inspireresorts.com/ja/casino/events-promotions/inspire-casino-slot-tax-payback-"}, {"c": "カジノ", "n": "ジャックポットの税金を受け取るとき", "s": "", "e": "", "t": "必要な「出入国事実証明書」は、仁川空港の出入国サービスセンターで発行できます。受付は9:00〜18:00、手数料は2,000ウォン、パスポートが必要です。早朝や夜の便で帰る方は、滞在中の昼間に取りに行くと安心です。", "w": "スロットなどでジャックポットが当たった方", "u": "https://inspire-vip.jp/news/inspire-jackpot-tax-refund-document/"}, {"c": "V SPA", "n": "V SPA", "s": "", "e": "", "t": "ヴァルモン、ラコリン、タルゴの製品を使う、ホテルの中のスパ。フォレストタワーとサンタワーの3階にあり、毎日10:00〜22:00（最終入場19:30）です。ボディは60分245,000ウォンから、フェイシャルは60分265,000ウォンからです。ルームチャージも使えます。当日のキャンセルは料金がかかることがあるので、変更はお早めにお知らせください。\n\n■ボディ\nFRESH & PEEL｜60分 245,000ウォン｜肌をなめらかに整えるスクラブ\nSWISS BLISS｜60分 275,000ウォン、90分 340,000ウォン｜エーデルワイス配合のジェルを使うボディケア\nSOFT & SMOOTH｜60分 290,000ウォン、90分 365,000ウォン｜ヴァルモンのオイルを使うボディケア\n■フェイシャル\nVITALITY｜60分 265,000ウォン、90分 330,000ウォン｜いきいきとした明るい肌へ\nWAKE UP THE SKIN｜60分 295,000ウォン｜疲れた肌のためのケア\nLIFT FIRMNESS｜60分 310,000ウォン、90分 390,000ウォン｜ハリが気になる方に\nALETSCH ESSENTIAL｜90分 450,000ウォン｜コラーゲンマスク付きの保湿ケア\n■顔とボディ\nZERMATT DISCOVERY｜90分 425,000ウォン、120分 490,000ウォン｜全身のケアと短めのフェイシャル\nDISCOVERY｜90分 450,000ウォン、120分 515,000ウォン｜オイルのボディケアと、肌の悩みに合わせたフェイシャル\nRECOVERY RELIEF RITUAL（タルゴ）｜80分 315,000ウォン｜ボディ30分とフェイシャル50分\nREBALANCING RITUAL（タルゴ）｜80分 315,000ウォン｜ボディ50分と短めのフェイシャル\n■プレミアム\nSAINT-MORIZE SIGNATURE｜100分 500,000ウォン｜エイジングケアのフェイシャル\nVITALITY｜100分 515,000ウォン｜ヴァルモンのマスク付きフェイシャル\nSPA BOOST｜100分 550,000ウォン｜5種類の美容液から選ぶ集中ケア\n■妊娠中の方\nMOTHER-TO-BE｜60分 315,000ウォン｜横向きの姿勢で受けるボディケア\nMOTHER-TO-BE PEEL & SOFT｜90分 390,000ウォン｜スクラブとオイルのボディケア\nMOTHER-TO-BE VITALITY｜90分 450,000ウォン｜ボディ60分とフェイシャル30分\n■追加できるケア\nSKIN OLOGY CELLULAR FACIAL PROGRAM｜30分 180,000ウォン｜コラーゲンマスク\nREGENERATING MASK TREATMENT｜30分 210,000ウォン｜ヴァルモンのコラーゲンマスク\nSWISS BLISS｜30分 165,000ウォン｜ラコリンのケアに足すボディケア\nSOFT & SMOOTH｜30分 200,000ウォン｜ヴァルモンのケアに足すボディケア\nSAINT-MORIZE ADD ON｜30分 180,000ウォン｜SAINT-MORIZE SIGNATUREに足すボディケア\nINSPIRE公式サイトの2026年のメニューです。", "w": "", "u": "https://www.inspireresorts.com/ja/stay/amenities/v-spa"}, {"c": "グルメ", "n": "イチゴと響のアフタヌーンティー", "s": "2026-12-07", "e": "2027-02-28", "t": "旬のイチゴとウイスキー「響」を楽しむアフタヌーンティー。140,000ウォン。ホライゾンラウンジで。", "w": "", "u": "https://www.inspireresorts.com/ja/events/INSPIRE_Playcation_Resorts"}, {"c": "グルメ", "n": "ミナギの冬のディナー", "s": "2026-11-23", "e": "2027-02-28", "t": "日本料理「ミナギ」に、北海道の冬をテーマにしたディナーセットと鉄板焼きコースが登場しています。", "w": "", "u": "https://www.sukbakmagazine.com/news/articleView.html?idxno=70001"}, {"c": "グルメ", "n": "ホンバンの牡蠣メニュー", "s": "2026-12-01", "e": "2027-01-31", "t": "中国料理「ホンバン」で、統営の牡蠣を使った冬限定メニュー。蒸し、XO醤炒め、柚子ソースの揚げ物があります。", "w": "", "u": "https://www.sukbakmagazine.com/news/articleView.html?idxno=70001"}, {"c": "グルメ", "n": "シェフズ・キッチンの年末年始メニュー", "s": "2026-12-24", "e": "2027-01-03", "t": "ビュッフェ「シェフズ・キッチン」で、統営の牡蠣を中心にした年末年始の特別メニューを楽しめます。", "w": "", "u": "https://www.discoverynews.kr/news/articleView.html?idxno=1107904"}, {"c": "お店・施設", "n": "フードコートがリニューアル", "s": "2026-10-03", "e": "", "t": "「オアシス・グルメビレッジ」が新しくなりました。韓国の釜飯とスープ、中国料理、日本料理、ピザの5つのお店が入っています。", "w": "", "u": "https://prtimes.jp/main/html/rd/p/000000096.000128436.html"}, {"c": "お店・施設", "n": "スプラッシュベイ・ナイトラウンジ", "s": "2026-10-10", "e": "2027-09-26", "t": "屋内ウォーターパーク「スプラッシュベイ」の夜のラウンジ。33,000ウォン。", "w": "", "u": "https://www.inspireresorts.com/ja/events/INSPIRE_Playcation_Resorts"}, {"c": "お店・施設", "n": "ソウル行き無料シャトルが宿泊者専用に", "s": "2026-11-01", "e": "", "t": "弘大・明洞とINSPIREを結ぶ無料シャトルは、ホテルにお泊まりの方だけが乗れるようになりました。1日6便に増えています。仁川空港の無料シャトルは、これまでどおり30分に1本、予約なしで乗れます。", "w": "", "u": "https://inspire-vip.jp/news/inspire-shuttle-bus-change-2026/"}, {"c": "お店・施設", "n": "メガネ店 DOUBLE LOVERS", "s": "", "e": "", "t": "インスパイア・モール1階に、韓国のメガネブランドのお店ができました。営業時間は10:00〜22:00です。", "w": "", "u": "https://inspire-vip.jp/news/inspire-double-lovers-eyewear/"}], "updated": "2026-12-27T00:00:00+09:00", "weather": {"at": "2026-12-27", "d": [["2026-12-27", "snow", 0, -11, 90], ["2026-12-28", "partly_cloudy", 3, -2, 50], ["2026-12-29", "clear", 2, -4, 10], ["2026-12-30", "clear", 5, 3, 10], ["2026-12-31", "sleet", 4, 3, 90], ["2027-01-01", "snow", 0, -6, 90], ["2027-01-02", "clear", -3, -6, 40], ["2027-01-03", "snow", 2, -4, 90]]}}</script>
+<script id="app">
+{
+const LINE='@298kqlaa', W='日月火水木金土', CAT=['カジノクラブ','イベント','カジノ','DAIA HOUSE','ULTRA LOUNGE','YYPC','V SPA','グルメ','お店・施設'];
+const $=i=>document.getElementById(i), root=$('root'), esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const br=s=>s.replace(/。(?=[^）」<])/g,'。<br>');
+const saved=JSON.parse($('state').textContent);
+let items=saved.items.map(x=>({...x})), cat='すべて', edit=false, form=null, can=false, msg='', busy=false;
+const DAY=864e5, iso=t=>new Date(t).toISOString().slice(0,10), ts=s=>Date.parse(s+'T00:00:00Z');
+const today=iso(Date.now()+9*36e5);
+const jh=s=>{const d=new Date(ts(s)), y=d.getUTCFullYear();return `${y>+today.slice(0,4)+1?y+'/':''}${d.getUTCMonth()+1}/${d.getUTCDate()}<small>(${W[d.getUTCDay()]})</small>`};
+const left=d=>Math.round((ts(d)-ts(today))/DAY);
+const stash=()=>{try{sessionStorage.setItem('news',JSON.stringify(items))}catch{}}, unstash=()=>{try{sessionStorage.removeItem('news')}catch{}};
+const live=x=>!x.e||x.e>=today;
+const badge=x=>{
+  if(!x.s&&!x.e)return 'ご案内中';
+  if(x.s>today){const n=left(x.s);return n===1?'明日から':n<=7?`あと${n}日で開始`:'これから'}
+  if(x.e){const n=left(x.e);if(n===0)return '今日まで';if(n<=7)return `あと${n}日`}
+  return -left(x.s)<=30?'新着':'開催中';
+};
+const when=x=>!x.s?(x.e?`${jh(x.e)}まで`:''):x.s===x.e?jh(x.s):x.e?`${jh(x.s)}〜${jh(x.e)}`:x.s>today?`${jh(x.s)}から`:`${jh(x.s)}から`;
+const ask=x=>`https://line.me/R/oaMessage/${encodeURIComponent(LINE)}/?${encodeURIComponent(`「${x.n}」について聞きたいです。`)}`;
+
+const LN=(c,w=2)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+const CLOUD=(f='#fde8ef')=>`<path d="M19 42a9.500 9.500 0 0 1-.6-19 14 14 0 0 1 26.800-2.400A10.800 10.800 0 0 1 46 42z" fill="${f}" stroke="#b5788d" stroke-width="2" stroke-linejoin="round"/>`;
+const SUN=`<circle cx="32" cy="32" r="11" fill="#fbeed3" stroke="#c39a55" stroke-width="2"/><g ${LN('#c39a55')}>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M32 10v5" transform="rotate(${a} 32 32)"/>`).join('')}</g>`;
+const FLAKE=(x,y)=>`<g ${LN('#7d9dbb',1.7)} transform="translate(${x} ${y})"><path d="M0-4v8M-3.500-2l7 4M-3.500 2l7-4"/></g>`, DROP=(x,y)=>`<path d="M${x+1.500} ${y-4}l-3 8" ${LN('#7d9dbb')}/>`;
+const SKY={clear:['晴れ',SUN],partly_cloudy:['晴れ時々くもり',`<g transform="translate(14 -5) scale(.85)">${SUN}</g><g transform="translate(-2 9)">${CLOUD()}</g>`],cloudy:['くもり',`<g transform="translate(0 5)">${CLOUD('#f4e9ed')}</g>`],rain:['雨',CLOUD('#f4e9ed')+DROP(21,52)+DROP(32,52)+DROP(43,52)],snow:['雪',CLOUD()+FLAKE(20,52)+FLAKE(32,56)+FLAKE(44,52)],sleet:['みぞれ',CLOUD('#f4e9ed')+DROP(20,52)+FLAKE(32,54)+DROP(44,52)]};
+const sky=c=>SKY[c]||SKY[/snow|flurr/.test(c)?'snow':/sleet|ice|hail/.test(c)?'sleet':/rain|storm|drizzle|shower|thunder/.test(c)?'rain':/partly|mostly_clear/.test(c)?'partly_cloudy':'cloudy'];
+const pic=(c,z)=>`<svg viewBox="0 0 64 64" width="${z}" height="${z}" role="img" aria-label="${sky(c)[0]}">${sky(c)[1]}</svg>`;
+function weather(){
+  const ds=(saved.weather?.d||[]).filter(x=>x[0]>=today).slice(0,8); if(!ds.length)return '';
+  const [d,c,hi,lo,pop]=ds[0], k=sky(c)[0], wet=/雪|みぞれ/.test(k)?'足元がすべりやすいので、歩きやすい靴がおすすめです。':k==='雨'?'傘があると安心です。':'';
+  const wear=hi<=3?'とても寒いです。ダウンと手袋、カイロでお出かけください。':hi<=10?'寒いので、厚手のコートがおすすめです。':hi<=17?'上着が1枚あると安心です。':hi<=24?'過ごしやすい気温です。羽織るものがあると便利です。':'暑くなります。飲み物を持ってお出かけください。';
+  return `<div class="wx"><div class="wt">${pic(c,88)}<div><h2>${d===today?'今日の仁川':`仁川の天気 ${jh(d)}`}</h2><p class="deg">${k} <b>${+hi}<i>°</i></b> / ${+lo}<i>°</i></p><p>${br(wear+wet)}</p></div></div>
+<div class="wd">${ds.slice(1).map(x=>`<div><span>${jh(x[0])}</span>${pic(x[1],44)}<b>${+x[2]}<i>°</i></b><span>${+x[3]}<i>°</i></span><span class="pop">${+x[4]}%</span></div>`).join('')}</div><p class="cr">下の数字は最高、最低、降水確率です。<br>天気情報：ウェザーニュース（${jh(saved.weather.at)}時点）</p></div>`;
+}
+// 内容に空の行があれば、その下は「メニューを見る」の中に入る。■で始まる行は見出し、｜で名前・時間と料金・説明を分ける
+function body(x){
+  const [a,...r]=esc(x.t).replace(/\r/g,'').split(/\n\s*\n/), m=r.join('\n').split('\n').filter(l=>l.trim());
+  return `<p>${br(a).replace(/\n/g,'<br>')}</p>${m.length?`<details class="menu"><summary>メニューと料金を見る</summary>${m.map(l=>{if(l[0]==='■')return `<h4>${l.slice(1)}</h4>`;const [n,p,t]=l.split('｜');return p?`<div><b>${n}</b><p class="pr">${p.split('、').join('<br>')}</p>${t?`<p>${t}</p>`:''}</div>`:`<p>${l}</p>`}).join('')}</details>`:''}`;
+}
+function card(x,i){
+  const b=badge(x), hot=/日$|まで|明日/.test(b);
+  return `<article data-c="${CAT.indexOf(x.c)}"><p class="top"><span class="c">${esc(x.c)}</span><span class="b2${hot?' hot':''}">${b}</span></p><h3>${esc(x.n)}</h3>${when(x)?`<p class="when">${when(x)}</p>`:''}${body(x)}${x.w?`<p class="who">対象：${esc(x.w)}</p>`:''}${edit?`<div class="row"><button class="b" id="m${i}" data-m="${i}">直す</button><button class="b" id="x${i}" data-x="${i}">消す</button></div>`:`<p class="links"><a href="${ask(x)}" target="_blank" rel="noopener">Erikaに聞く</a>${/^https:\/\//.test(x.u||'')?`<a class="src" href="${esc(x.u)}" target="_blank" rel="noopener">${/^https:\/\/(www\.)?instagram\.com\//.test(x.u)?'Instagramでくわしく見る':'くわしい情報'}</a>`:''}</p>`}</article>`;
+}
+function editor(){
+  const x=form.x;
+  return `<form id="f"><h2>${form.i<0?'お知らせを追加':'お知らせを直す'}</h2>
+<label>タイトル<input id="fn" name="n" required maxlength="60" value="${esc(x.n)}"></label>
+<label>種類<select id="fc" name="c">${CAT.map(c=>`<option ${c===x.c?'selected':''}>${c}</option>`).join('')}</select></label>
+<div class="two"><label>始まり（空欄ならいつでも）<input id="fs" name="s" type="date" value="${esc(x.s)}"></label><label>終わり（空欄なら未定）<input id="fe" name="e" type="date" value="${esc(x.e)}"></label></div>
+<label>内容<textarea id="ft" name="t" rows="6" required maxlength="3000">${esc(x.t)}</textarea></label>
+<label>対象の方（あれば）<input id="fw" name="w" maxlength="80" value="${esc(x.w)}"></label>
+<label>くわしいページのリンク（あれば）<input id="fu" name="u" type="url" value="${esc(x.u)}"></label>
+<div class="row"><button class="b" type="button" id="fx">やめる</button><button class="b main" id="fok">これでOK</button></div></form>`;
+}
+function draw(){
+  const f=document.activeElement?.id;
+  const all=items.map((x,i)=>[x,i]).filter(([x])=>edit||live(x));
+  const show=all.filter(([x])=>cat==='すべて'||x.c===cat);
+  const key=x=>x.e&&x.s<=today?x.e:x.e||'9999';
+  const now=show.filter(([x])=>x.s<=today).sort((a,b)=>key(a[0])<key(b[0])?-1:1), next=show.filter(([x])=>x.s>today).sort((a,b)=>a[0].s<b[0].s?-1:1);
+  const t=Date.parse(saved.updated), h=items.filter(x=>x.s>today).sort((a,b)=>a.s<b.s?-1:1)[0];
+  root.innerHTML=`<header><div><h1>インスパイアのお知らせ</h1><p>カジノクラブの特典、イベント、DAIA HOUSE、ULTRA LOUNGE、YYPC、グルメなどの情報をまとめています。</p>${h?`<p class="nx">次は ${jh(h.s)}<b>${esc(h.n)}</b></p>`:''}${t?`<p class="upd">最終更新：${jh(iso(t+9*36e5))}</p>`:''}${can&&!edit?'<button class="b edit" id="edit">お知らせを編集する</button>':''}</div></header>
+<main>${form?editor():`${weather()}<div class="tabs" role="group" aria-label="種類で選ぶ">${['すべて',...CAT].map((c,i)=>`<button class="b" id="t${i}" data-c="${c}" aria-pressed="${c===cat}">${c}</button>`).join('')}</div>
+${now.length?`<h2>開催中</h2><div class="grid">${now.map(a=>card(...a)).join('')}</div>`:''}${next.length?`<h2>これから</h2><div class="grid">${next.map(a=>card(...a)).join('')}</div>`:''}${show.length?'':'<p class="none">今お知らせできるものはありません。</p>'}
+<p class="note">時間は韓国時間です。<br>内容は変わることがあるので、ご来訪前にErikaへご確認ください。<br>カジノは韓国籍以外の19歳以上の方が対象で、パスポートが必要です。<br>カードの種類によって参加できないイベントがあります。<br>カジノクラブ担当のErikaがまとめたページで、ホテルの公式ページではありません。</p>`}</main>
+${edit&&!form?`<div class="bar"><div><strong>追加したり直したりしたら、最後に保存してください</strong><div class="row"><button class="b" id="add">追加する</button><button class="b" id="cancel">やめる</button><button class="b main" id="save" ${busy?'disabled':''}>${busy?'保存中':'保存して公開'}</button></div><p role="status">${msg}</p></div></div>`:`<p class="done" role="status">${msg}</p>`}`;
+  if(f)$(f)?.focus({preventScroll:true});
+}
+const page=state=>`<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>インスパイアのお知らせ</title>
+<meta name="claude:search" content="${document.querySelector('meta[name="claude:search"]').content}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="css">${$('css').textContent}</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">${JSON.stringify(state).replace(/</g,'\\u003c')}<\/script>
+<script id="app">${$('app').textContent}<\/script>
+</body>
+</html>
+`;
+async function save(){
+  busy=true;msg='';draw();
+  try{
+    const a=await window.claude?.use('artifact'); if(!a)throw{code:'none'};
+    await a.publish(page({items:items.filter(live),updated:new Date().toISOString(),weather:saved.weather}));
+    unstash();edit=false;msg='保存しました。';
+  }catch(e){
+    msg=e.code==='conflict'?'ほかの更新が先に入りました。読み込み直してから、もう一度保存してください。':'保存できませんでした。入力は残っています。少し待って、もう一度お試しください。';
+  }
+  busy=false;draw();
+}
+root.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||busy||b.id==='fok')return;
+  msg='';
+  if(b.dataset.c)cat=b.dataset.c;
+  else if(b.dataset.m){const i=+b.dataset.m;form={i,x:items[i]};draw();scrollTo(0,0);return}
+  else if(b.dataset.x){const [x]=items.splice(+b.dataset.x,1);msg=`「${esc(x.n)}」を消しました。やめるを押すと元に戻ります。`;stash()}
+  else if(b.id==='add'){form={i:-1,x:{n:'',c:cat==='すべて'?CAT[0]:cat,s:today,e:'',t:'',w:'',u:''}};draw();scrollTo(0,0);return}
+  else if(b.id==='fx')form=null;
+  else if(b.id==='edit')edit=true;
+  else if(b.id==='cancel'){edit=false;items=saved.items.map(x=>({...x}));unstash()}
+  else if(b.id==='save')return save();
+  draw();
+});
+root.addEventListener('submit',e=>{
+  e.preventDefault();
+  const x=Object.fromEntries([...new FormData(e.target)].map(([k,v])=>[k,v.trim()]));
+  if(x.e&&x.e<x.s){$('fe').setCustomValidity('終わりの日は、始まりの日より後にしてください');$('fe').reportValidity();$('fe').oninput=()=>$('fe').setCustomValidity('');return}
+  form.i<0?items.push(x):items[form.i]=x;
+  form=null;stash();draw();
+});
+draw();
+(async()=>{
+  const u=await window.claude?.use('user'); can=(await u?.canEdit())??false;
+  if(!can)return;
+  try{const d=JSON.parse(sessionStorage.getItem('news'));if(d&&JSON.stringify(d)!==JSON.stringify(items)){items=d;edit=true}}catch{}
+  draw();
+})();
+}
+</script>
+</body>
+</html>

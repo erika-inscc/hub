@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erikaのお休み</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="css">
+:root{color-scheme:light;--bg:#fff3f7;--card:#fff;--ink:#5a2f40;--sub:#8d6071;--top:#ffcfde;--ok:#00796a;--few:#b05a00;--full:#806b74;--pick:#ffa9c4;--on:#5a2038;--mid:#ffe3ec;--deep:#b03a68;--bow:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 44'%3E%3Cg fill='%23ffbfd3'%3E%3Cpath d='M22 26 15 41M30 26l7 15' stroke='%23ffbfd3' stroke-width='6' stroke-linecap='round'/%3E%3Cpath d='M26 19C19 8 9 2 4 5S1 28 4 32 19 30 26 19zM26 19C33 8 43 2 48 5S51 28 48 32 33 30 26 19z'/%3E%3C/g%3E%3Ccircle cx='26' cy='19' r='11.5' fill='%23ffa3c0'/%3E%3C/svg%3E")}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+header{background:var(--top);color:var(--ink);padding:28px max(5vw,16px) 26px}
+header>div,main{max-width:1100px;margin:auto}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 10px;font-weight:700}
+p{margin:0}
+.upd{margin-top:8px;font-size:14px}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+section{background:var(--card);border-radius:20px;padding:16px 10px 12px}
+h2{font-size:22px;margin:0 6px 8px;line-height:1.2}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;text-align:center}
+.g span{font-size:13px;color:var(--sub);padding-bottom:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--deep);outline-offset:1px}
+small{font-size:.8em;font-weight:500;opacity:.8;margin-left:1px}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -6px 24px #ff8fb340;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+.bar>div{max-width:640px;margin:auto}
+.bar strong{display:block;font-size:18px;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.b{flex:1 1 auto;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid var(--pick);background:none;color:var(--deep);font-weight:700;text-align:center;text-decoration:none;display:grid;place-items:center}
+.b.main,.b[aria-pressed=true]{background:var(--pick);color:var(--on)}
+.b:disabled{opacity:.5}
+.edit{margin-top:16px;border-color:#fff;background:#fff;display:inline-grid}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+main{padding:22px 16px 40px}main:has(+.bar){padding-bottom:210px}
+.now{font-size:24px;font-weight:700;line-height:1.35}
+.d{display:grid;align-content:start;border:0;background:none;padding:2px 0 0;min-height:48px;line-height:1.2}
+.d b{display:grid;place-items:center;width:38px;height:39px;margin:0 auto;border-radius:50%;font-weight:500;font-size:16px}
+.d.off b{width:47px;height:40px;margin-inline:calc(50% - 23.5px);padding-bottom:5px;border-radius:0;background:var(--bow) center/contain no-repeat;color:var(--on);font-weight:700}
+.d.today b{text-decoration:underline 3px var(--deep);text-underline-offset:3px}
+.d.past{opacity:.35}
+.key{margin-top:10px;display:flex;align-items:center;gap:8px}.key i{width:46px;height:38px;border-radius:12px;background:#fff var(--bow) center/36px no-repeat}
+.next{margin-top:18px;text-align:center;font-weight:700}
+.note{margin:14px auto 0;font-size:15px;color:var(--sub);max-width:42em}
+.done{text-align:center;padding-bottom:20px}
+</style>
+</head>
+<body>
+<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
+<div id="root"></div>
+<script id="state" type="application/json">{"months": ["2026-12", "2027-01"], "off": ["2026-12-27", "2026-12-28", "2027-01-03", "2027-01-06", "2027-01-07", "2027-01-11", "2027-01-15", "2027-01-19", "2027-01-20", "2027-01-23", "2027-01-26", "2027-01-27", "2027-01-28", "2027-01-31"], "updated": "2026-12-27T00:00:00+09:00"}</script>
+<script id="app">
+{
+const W='日月火水木金土', $=i=>document.getElementById(i), root=$('root');
+const saved=JSON.parse($('state').textContent);
+let off=new Set(saved.off), months=[...saved.months], edit=false, can=false, msg='', busy=false;
+const DAY=864e5, iso=t=>new Date(t).toISOString().slice(0,10), ts=s=>Date.parse(s+'T00:00:00Z');
+const today=iso(Date.now()+9*36e5), now=today.slice(0,7);
+const jp=s=>{const d=new Date(ts(s));return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${W[d.getUTCDay()]})`};
+const jh=s=>jp(s).replace(/(\(.\))/,'<small>$1</small>');
+const next=ym=>{const [y,m]=ym.split('-').map(Number);return iso(Date.UTC(y,m,1)).slice(0,7)};
+const stash=v=>{try{v?sessionStorage.setItem('off',JSON.stringify(v)):sessionStorage.removeItem('off')}catch{}};
+const pack=()=>({months:[...months].sort(),off:[...off].sort()});
+
+function hero(){
+  if(!months.includes(now))return '<p class="now">今月の予定は準備中です</p>';
+  if(!off.has(today))return '<p class="now">今日は出勤日です</p>';
+  let d=today; while(months.includes(d.slice(0,7))&&off.has(d))d=iso(ts(d)+DAY);
+  return `<p class="now">今日はお休みです</p>${months.includes(d.slice(0,7))?`<p>次の出勤は${jh(d)}です。</p>`:''}`;
+}
+function month(ym){
+  const [y,m]=ym.split('-').map(Number), n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const first=ym===now?Math.max(1,+today.slice(8)-new Date(ts(today)).getUTCDay()):1;
+  let h=`<section><h2>${y}年${m}月</h2><div class="g">`+[...W].map(w=>`<span>${w}</span>`).join('');
+  for(let i=first;i<=n;i++){
+    const d=`${ym}-${String(i).padStart(2,'0')}`, o=off.has(d), past=d<today, t=edit&&!past?'button':'div';
+    h+=`<${t} class="d${o?' off':''}${past?' past':''}${d===today?' today':''}" id="d${d}" ${t==='button'?`data-d="${d}" aria-pressed="${o}"`:''} ${i===first?`style="grid-column:${new Date(ts(d)).getUTCDay()+1}"`:''} aria-label="${jp(d)} ${o?'お休み':'出勤'}"><b>${i}</b></${t}>`;
+  }
+  return h+'</div></section>';
+}
+function upd(){
+  const t=Date.parse(saved.updated); if(!t)return '';
+  return `<p class="upd">最終更新：${jh(iso(t+9*36e5))}</p>`;
+}
+function draw(){
+  const f=document.activeElement?.id, ms=months.filter(x=>x>=now).sort(), nx=next(ms.at(-1)||now);
+  root.innerHTML=`<header><div><h1>Erikaのお休み</h1>${hero()}<p class="key"><i></i>リボンの日がお休みです</p>${upd()}${can&&!edit?'<button class="b edit" id="edit">お休みを編集する</button>':''}</div></header>
+<main><div class="months">${ms.map(month).join('')}</div><p class="next">${+nx.slice(5)}月の予定は、決まりしだいお知らせします。</p>
+<p class="note">お休みの日も、公式LINEはいつでも送ってください。お返事が少し遅くなることがあります。お休みの日のご来訪は、別のスタッフがご案内します。予定は変わることがあります。</p></main>
+${edit?`<div class="bar"><div><strong>日付をタップすると、お休みと出勤が切り替わります</strong><div class="row"><button class="b" id="add">${+nx.slice(5)}月を追加</button><button class="b" id="cancel">やめる</button><button class="b main" id="save" ${busy?'disabled':''}>${busy?'保存中':'保存して公開'}</button></div><p role="status">${msg}</p></div></div>`:`<p class="done" role="status">${msg}</p>`}`;
+  if(f)$(f)?.focus({preventScroll:true});
+}
+const page=state=>`<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Erikaのお休み</title>
+<meta name="claude:search" content="${document.querySelector('meta[name="claude:search"]').content}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="css">${$('css').textContent}</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">${JSON.stringify(state).replace(/</g,'\\u003c')}<\/script>
+<script id="app">${$('app').textContent}<\/script>
+</body>
+</html>
+`;
+async function save(){
+  busy=true;msg='';draw();
+  try{
+    const a=await window.claude?.use('artifact'); if(!a)throw{code:'none'};
+    const p=pack();
+    await a.publish(page({months:p.months.filter(x=>x>=now),off:p.off.filter(d=>d>=now+'-01'),updated:new Date().toISOString()}));
+    stash(null);edit=false;msg='保存しました。';
+  }catch(e){
+    msg=e.code==='conflict'?'ほかの更新が先に入りました。読み込み直してから、もう一度保存してください。':'保存できませんでした。入力は残っています。少し待って、もう一度お試しください。';
+  }
+  busy=false;draw();
+}
+root.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b||busy)return;
+  msg='';
+  if(b.dataset.d){const d=b.dataset.d;off.has(d)?off.delete(d):off.add(d);stash(pack())}
+  else if(b.id==='edit')edit=true;
+  else if(b.id==='add'){const ms=months.filter(x=>x>=now).sort();months.push(next(ms.at(-1)||now));stash(pack())}
+  else if(b.id==='cancel'){edit=false;off=new Set(saved.off);months=[...saved.months];stash(null)}
+  else if(b.id==='save')return save();
+  draw();
+});
+draw();
+(async()=>{
+  const u=await window.claude?.use('user'); can=(await u?.canEdit())??false;
+  if(!can)return;
+  try{const d=JSON.parse(sessionStorage.getItem('off'));if(d&&JSON.stringify(d)!==JSON.stringify(pack())){off=new Set(d.off);months=d.months;edit=true}}catch{}
+  draw();
+})();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空室カレンダー</title><meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="css">
+:root{color-scheme:light;--bg:#fff3f7;--card:#fff;--ink:#5a2f40;--sub:#8d6071;--top:#ffcfde;--ok:#00796a;--few:#b05a00;--full:#806b74;--pick:#ffa9c4;--on:#5a2038;--mid:#ffe3ec;--deep:#b03a68}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;overflow-x:clip}
+header{background:var(--top);color:var(--ink);padding:28px max(5vw,16px) 26px}
+header>div,main{max-width:1100px;margin:auto}
+h1{font-size:clamp(32px,7vw,46px);line-height:1.1;margin:0 0 10px;font-weight:700}
+p{margin:0}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:14px}
+.key b{font-size:20px;margin-right:4px}
+.upd{margin-top:8px;font-size:14px}
+main{padding:22px 16px 230px}
+.months{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+section{background:var(--card);border-radius:20px;padding:16px 10px 12px}
+nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px;scroll-margin-top:12px}.months+nav{margin:18px 0 0}
+nav strong{word-break:keep-all;text-align:center;font-size:15px;line-height:1.35}nav .b{flex:none;padding:8px 12px;font-size:14px;background:var(--card)}nav .b:disabled{opacity:.35;cursor:default}
+h2{font-size:22px;margin:0 6px 8px;line-height:1.2}
+.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:3px;text-align:center}
+.g span{font-size:13px;color:var(--sub);padding-bottom:4px}
+button{font:inherit;color:inherit;cursor:pointer}
+.d{border:0;background:none;padding:4px 0 2px;min-height:54px;line-height:1.15;border-radius:12px;font-size:15px}
+.d i{display:block;font-style:normal;font-weight:700;font-size:21px}
+.d[data-s=o] i{color:var(--ok)}.d[data-s=t] i{color:var(--few)}.d[data-s=x] i{color:var(--full)}.d[data-s=n] i{color:var(--sub);opacity:.6}
+.d:disabled{opacity:.32;cursor:default}
+.d.in{background:var(--mid);border-radius:0}
+.d.end{background:var(--pick);color:var(--on);border-radius:12px}.d.end i{color:inherit!important;opacity:1}
+:focus-visible{outline:3px solid var(--deep);outline-offset:1px}
+.d em{font-style:normal;font-size:13px;color:var(--deep);margin-left:1px;margin-right:-10px}.d.end em{color:inherit}
+ul{list-style:none;margin:12px 6px 4px;padding:12px 0 0;border-top:2px dotted var(--top);display:grid;gap:8px;font-size:14px;line-height:1.45}
+li b{display:block;font-size:15px;color:var(--deep)}
+small{font-size:.8em;font-weight:500;opacity:.8;margin-left:1px}
+.hit{color:var(--deep);font-size:15px}
+.note{margin-top:20px;font-size:14px;color:var(--sub);max-width:44em}
+.bar{position:fixed;inset:auto 0 0;background:var(--card);box-shadow:0 -6px 24px #ff8fb340;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+.bar>div{max-width:640px;margin:auto}
+.bar strong{display:block;font-size:18px;line-height:1.35}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.b{flex:1 1 auto;min-height:46px;padding:8px 16px;border-radius:14px;border:2px solid var(--pick);background:none;color:var(--deep);font-weight:700;text-align:center;text-decoration:none;display:grid;place-items:center}
+.b.main,.b[aria-pressed=true]{background:var(--pick);color:var(--on)}
+.b:disabled{opacity:.5}
+.edit{margin-top:16px;border-color:#fff;background:#fff;display:inline-grid}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
+<div id="root"></div>
+<script id="state" type="application/json">{"days":{"2026-12-31":"x","2027-01-01":"x","2027-01-02":"x","2027-01-03":"x"},"updated":"2026-12-26T17:54:51.943Z","events":[{"n":"THE SIX 女子テニス 決勝","d":[["2026-12-27","14:00"]]},{"n":"HANRORO ソロコンサート","d":[["2027-01-02","18:00"],["2027-01-03","17:00"]]},{"n":"SUPER JUNIOR-D&E ライブツアー","d":[["2027-01-09","18:00"],["2027-01-10","16:00"]]},{"n":"米津玄師 WORLD TOUR / GHOST","d":[["2027-01-14","19:30"],["2027-01-16","19:00"],["2027-01-17","19:00"]]},{"n":"ATEEZ ワールドツアー","d":[["2027-01-22","19:00"],["2027-01-23","17:00"],["2027-01-24","16:00"]]},{"n":"EVAN ファンライブ","d":[["2027-01-30","18:00"],["2027-01-31","17:00"]]},{"n":"CHZZK（チジジク）コンサート","d":[["2027-02-27",""]]},{"n":"Young K（DAY6）アンコール","d":[["2027-03","3月末・日にち未発表"]]},{"n":"ユンホ（東方神起）アンコール","d":[["2027-06-12",""],["2027-06-13",""]]}]}</script>
+<script id="app">
+{
+const LINE='@298kqlaa', MONTHS=6, PAGES=2, W='日月火水木金土';
+const MARK={o:'○',t:'△',x:'×',n:'−'}, NAME={o:'空室あり',t:'残りわずか',x:'満室',n:'確認中'};
+const $=i=>document.getElementById(i), root=$('root');
+const saved=JSON.parse($('state').textContent);
+const EV=saved.events||[], esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const on=d=>EV.filter(e=>e.d.some(x=>x[0]===d));
+let days={...saved.days}, from='', to='', edit=false, brush='x', can=false, msg='', busy=false, pg=0;
+const DAY=864e5, iso=t=>new Date(t).toISOString().slice(0,10), ts=s=>Date.parse(s+'T00:00:00Z');
+const today=iso(Date.now()+9*36e5);
+const st=d=>MARK[days[d]]?days[d]:'n';
+const jp=s=>{const d=new Date(ts(s));return `${d.getUTCMonth()+1}/${d.getUTCDate()}（${W[d.getUTCDay()]}）`};
+const jh=s=>jp(s).replace(/（(.)）/,'<small>($1)</small>');
+const nights=()=>{const a=[];for(let t=ts(from);t<ts(to);t+=DAY)a.push(iso(t));return a};
+const same=(a,b)=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort());
+const stash=v=>{try{v?sessionStorage.setItem('draft',JSON.stringify(v)):sessionStorage.removeItem('draft')}catch{}};
+
+function month(k){
+  const [y,m]=today.split('-').map(Number), a=new Date(Date.UTC(y,m-1+k,1)), n=new Date(Date.UTC(y,m+k,0)).getUTCDate();
+  let h=`<section><h2>${a.getUTCFullYear()}年${a.getUTCMonth()+1}月</h2><div class="g">`+[...W].map(w=>`<span>${w}</span>`).join('');
+  const first=k?1:Math.max(1,+today.slice(8)-new Date(ts(today)).getUTCDay());
+  for(let i=first;i<=n;i++){
+    const d=iso(a.getTime()+(i-1)*DAY), s=st(d), past=d<today;
+    const c=!edit&&(d===from||d===to)?' end':!edit&&to&&d>from&&d<to?' in':'';
+    h+=`<button class="d${c}" id="d${d}" data-d="${d}" data-s="${s}" ${past?'disabled':''} ${i===first?`style="grid-column:${new Date(ts(d)).getUTCDay()+1}"`:''} aria-label="${jp(d)} ${past?'過去の日付':NAME[s]}${!past&&on(d).length?' アリーナ公演 '+esc(on(d).map(e=>e.n).join('、')):''}">${i}${!past&&on(d).length?'<em>♪</em>':''}<i>${past?'&nbsp;':MARK[s]}</i></button>`;
+  }
+  const ym=iso(a.getTime()).slice(0,7), li=EV.map(e=>[e,e.d.filter(x=>x[0].startsWith(ym)&&(x[0].length<10||x[0]>=today))]).filter(x=>x[1].length);
+  return h+'</div>'+(li.length?`<ul>${li.map(([e,ds])=>`<li><b>${esc(e.n)}</b>${ds.map(x=>x[0].length<10?esc(x[1]):`${jh(x[0])} ${esc(x[1])||'時間未定'}`).join('、')}</li>`).join('')}</ul>`:'')+'</section>';
+}
+function nav(id){
+  const [y,m]=today.split('-').map(Number), f=k=>{const d=new Date(Date.UTC(y,m-1+k,1));return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月`};
+  return `<nav id="${id}" aria-label="表示する期間"><button class="b" id="${id}p" data-p="-1" ${pg?'':'disabled'}>前の6か月</button><strong>${f(pg*MONTHS)}〜<wbr>${f(pg*MONTHS+MONTHS-1)}</strong><button class="b" id="${id}n" data-p="1" ${pg<PAGES-1?'':'disabled'}>次の6か月</button></nav>`;
+}
+function bar(){
+  if(edit)return `<strong>印を選んで、日付をタップしてください</strong><div class="row">${['o','t','x','n'].map(b=>`<button class="b" id="b${b}" data-b="${b}" aria-pressed="${b===brush}">${MARK[b]} ${NAME[b]}</button>`).join('')}</div><div class="row"><button class="b" id="cancel">やめる</button><button class="b main" id="save" ${busy?'disabled':''}>${busy?'保存中':'保存して公開'}</button></div><p role="status">${msg}</p>`;
+  if(!from)return `<strong>チェックインの日を選んでください</strong>`;
+  if(!to)return `<strong>${jh(from)}から。チェックアウトの日を選んでください</strong>`;
+  const ns=nights(), s=ns.map(st), bad=ns.filter(d=>st(d)==='x');
+  const r=bad.length?`${bad.map(jh).join('、')}の夜は満室です。空きが出ることもあるので、ご相談ください。`:s.includes('n')?'確認が必要な日があります。LINEでお調べします。':s.includes('t')?'残りわずかの日があります。お早めにご相談ください。':'空室があります。';
+  const hit=EV.filter(e=>e.d.some(x=>x[0]>=from&&x[0]<=to&&x[0].length===10)), show=hit.length?`<p class="hit">♪ ご滞在中の公演：${esc(hit.map(e=>e.n).join('、'))}</p>`:'';
+  const text=`${jp(from)}〜${jp(to)}の${ns.length}泊で、お部屋の空きを確認したいです。`;
+  return `<strong>${jh(from)}〜${jh(to)} ${ns.length}泊</strong><p>${r}</p>${show}<div class="row"><button class="b" id="copy" data-t="${text}">日程をコピー</button><a class="b main" href="https://line.me/R/oaMessage/${encodeURIComponent(LINE)}/?${encodeURIComponent(text)}" target="_blank" rel="noopener">LINEで相談する</a></div><p role="status">${msg}</p>`;
+}
+function upd(){
+  const t=Date.parse(saved.updated); if(!t)return '最終更新：準備中';
+  const d=new Date(t+9*36e5);
+  return `最終更新：${jh(iso(d.getTime()))} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}（韓国時間）`;
+}
+function draw(){
+  const f=document.activeElement?.id;
+  root.innerHTML=`<header><div><h1>空室カレンダー</h1><p>INSPIREホテルの空室状況です。ご希望の日程を選んでください。</p><div class="key">${Object.keys(MARK).map(k=>`<span><b>${MARK[k]}</b>${NAME[k]}</span>`).join('')}<span><b>♪</b>アリーナ公演</span></div><p class="upd">${upd()}</p>${can&&!edit?'<button class="b edit" id="edit">空室を編集する</button>':''}</div></header>
+<main>${nav('top')}<div class="months">${Array.from({length:MONTHS},(_,k)=>month(pg*MONTHS+k)).join('')}</div>${nav('end')}<p class="note">空室は変わることがあり、この表ではご予約は確定しません。ご予約はカジノクラブ担当のErikaがLINEで承ります。ホテルの公式ページではありません。公演はNAVER ARENA（旧INSPIRE ARENA）の予定で、時刻は韓国時間です。日程は変わることがあるので、公式の案内もご確認ください。</p></main><div class="bar"><div>${bar()}</div></div>`;
+  if(f)$(f)?.focus({preventScroll:true});
+}
+const page=state=>`<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>空室カレンダー</title>
+<meta name="claude:search" content="${document.querySelector('meta[name="claude:search"]').content}">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
+<style id="css">${$('css').textContent}</style>
+</head>
+<body>
+<div id="root"></div>
+<script id="state" type="application/json">${JSON.stringify(state).replace(/</g,'\\u003c')}<\/script>
+<script id="app">${$('app').textContent}<\/script>
+</body>
+</html>
+`;
+async function save(){
+  busy=true;msg='';draw();
+  try{
+    const a=await window.claude?.use('artifact'); if(!a)throw{code:'none'};
+    const keep=Object.fromEntries(Object.entries(days).filter(([d,s])=>d>=today&&s!=='n').sort());
+    await a.publish(page({days:keep,updated:new Date().toISOString(),events:EV}));
+    stash(null);msg='保存しました。';
+  }catch(e){
+    msg=e.code==='conflict'?'ほかの更新が先に入りました。読み込み直してから、もう一度保存してください。':'保存できませんでした。入力は残っています。少し待って、もう一度お試しください。';
+  }
+  busy=false;draw();
+}
+root.addEventListener('click',async e=>{
+  const b=e.target.closest('button'); if(!b||busy)return;
+  msg='';
+  if(b.dataset.p){pg+=+b.dataset.p;draw();$('top').scrollIntoView();return}
+  if(b.dataset.d){
+    const d=b.dataset.d;
+    if(edit){days[d]=brush;stash(days)}
+    else if(!from||to||d<=from){from=d;to=''}
+    else to=d;
+  }
+  else if(b.dataset.b)brush=b.dataset.b;
+  else if(b.id==='edit'){edit=true;from=to=''}
+  else if(b.id==='cancel'){edit=false;days={...saved.days};stash(null)}
+  else if(b.id==='save')return save();
+  else if(b.id==='copy'){try{await navigator.clipboard.writeText(b.dataset.t);msg='コピーしました。'}catch{msg=b.dataset.t}}
+  draw();
+});
+draw();
+(async()=>{
+  const u=await window.claude?.use('user'); can=(await u?.canEdit())??false;
+  if(!can)return;
+  try{const d=JSON.parse(sessionStorage.getItem('draft'));if(d&&!same(d,saved.days)){days=d;edit=true}else stash(null)}catch{}
+  draw();
+})();
+}
+</script>
+</body>
+</html>
