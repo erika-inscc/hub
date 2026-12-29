@@ -48,119 +48,74 @@ small{font-size:.8em;font-weight:500;opacity:.8;margin-left:1px}
 .edit{margin-top:16px;border-color:#fff;background:#fff;display:inline-grid}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="../lang.js"></script><script src="../tr.js"></script>
 </head>
 <body>
-<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
+<script>langBar()</script>
 <div id="root"></div>
 <script id="state" type="application/json">{"days":{"2026-12-31":"x","2027-01-01":"x","2027-01-02":"x","2027-01-03":"x"},"updated":"2026-12-26T17:54:51.943Z","events":[{"n":"HANRORO ソロコンサート","d":[["2027-01-02","18:00"],["2027-01-03","17:00"]]},{"n":"SUPER JUNIOR-D&E ライブツアー","d":[["2027-01-09","18:00"],["2027-01-10","16:00"]]},{"n":"米津玄師 WORLD TOUR / GHOST","d":[["2027-01-14","19:30"],["2027-01-16","19:00"],["2027-01-17","19:00"]]},{"n":"ATEEZ ワールドツアー","d":[["2027-01-22","19:00"],["2027-01-23","17:00"],["2027-01-24","16:00"]]},{"n":"EVAN ファンライブ","d":[["2027-01-30","18:00"],["2027-01-31","17:00"]]},{"n":"CHZZK（チジジク）コンサート","d":[["2027-02-27",""]]},{"n":"Young K（DAY6）アンコール","d":[["2027-03","3月末・日にち未発表"]]},{"n":"ユンホ（東方神起）アンコール","d":[["2027-06-12",""],["2027-06-13",""]]}]}</script>
 <script id="app">
 {
-const LINE='@298kqlaa', MONTHS=6, PAGES=2, W='日月火水木金土';
-const MARK={o:'○',t:'△',x:'×',n:'−'}, NAME={o:'空室あり',t:'残りわずか',x:'満室',n:'確認中'};
+const MONTHS=6, PAGES=2;
+document.title=T('空室カレンダー','空房月曆','Room calendar','객실 현황');
+const MARK={o:'○',t:'△',x:'×',n:'−'}, NAME={o:T('空室あり','有空房','Available','예약 가능'),t:T('残りわずか','所剩不多','Few left','잔여 소량'),x:T('満室','客滿','Full','만실'),n:T('確認中','確認中','Checking','확인 중')};
 const $=i=>document.getElementById(i), root=$('root');
 const saved=JSON.parse($('state').textContent);
 const EV=saved.events||[], esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const on=d=>EV.filter(e=>e.d.some(x=>x[0]===d));
-let days={...saved.days}, from='', to='', edit=false, brush='x', can=false, msg='', busy=false, pg=0;
+let days=saved.days||{}, from='', to='', msg='', pg=0;
+const sep=T('、','、',', ',', ');
 const DAY=864e5, iso=t=>new Date(t).toISOString().slice(0,10), ts=s=>Date.parse(s+'T00:00:00Z');
 const today=iso(Date.now()+9*36e5);
 const st=d=>MARK[days[d]]?days[d]:'n';
-const jp=s=>{const d=new Date(ts(s));return `${d.getUTCMonth()+1}/${d.getUTCDate()}（${W[d.getUTCDay()]}）`};
-const jh=s=>jp(s).replace(/（(.)）/,'<small>($1)</small>');
 const nights=()=>{const a=[];for(let t=ts(from);t<ts(to);t+=DAY)a.push(iso(t));return a};
-const same=(a,b)=>JSON.stringify(Object.entries(a).sort())===JSON.stringify(Object.entries(b).sort());
-const stash=v=>{try{v?sessionStorage.setItem('draft',JSON.stringify(v)):sessionStorage.removeItem('draft')}catch{}};
 
 function month(k){
   const [y,m]=today.split('-').map(Number), a=new Date(Date.UTC(y,m-1+k,1)), n=new Date(Date.UTC(y,m+k,0)).getUTCDate();
-  let h=`<section><h2>${a.getUTCFullYear()}年${a.getUTCMonth()+1}月</h2><div class="g">`+[...W].map(w=>`<span>${w}</span>`).join('');
+  let h=`<section><h2>${ym(a.getUTCFullYear(),a.getUTCMonth()+1)}</h2><div class="g">`+WD.map(w=>`<span>${w}</span>`).join('');
   const first=k?1:Math.max(1,+today.slice(8)-new Date(ts(today)).getUTCDay());
   for(let i=first;i<=n;i++){
     const d=iso(a.getTime()+(i-1)*DAY), s=st(d), past=d<today;
-    const c=!edit&&(d===from||d===to)?' end':!edit&&to&&d>from&&d<to?' in':'';
-    h+=`<button class="d${c}" id="d${d}" data-d="${d}" data-s="${s}" ${past?'disabled':''} ${i===first?`style="grid-column:${new Date(ts(d)).getUTCDay()+1}"`:''} aria-label="${jp(d)} ${past?'過去の日付':NAME[s]}${!past&&on(d).length?' アリーナ公演 '+esc(on(d).map(e=>e.n).join('、')):''}">${i}${!past&&on(d).length?'<em>♪</em>':''}<i>${past?'&nbsp;':MARK[s]}</i></button>`;
+    const c=(d===from||d===to)?' end':to&&d>from&&d<to?' in':'';
+    h+=`<button class="d${c}" id="d${d}" data-d="${d}" data-s="${s}" ${past?'disabled':''} ${i===first?`style="grid-column:${new Date(ts(d)).getUTCDay()+1}"`:''} aria-label="${md(d)} ${past?T('過去の日付','已過','Past','지난 날짜'):NAME[s]}${!past&&on(d).length?` ${T('アリーナ公演','場館演出','Arena show','아레나 공연')} `+esc(on(d).map(e=>tr(e.n)).join(sep)):''}">${i}${!past&&on(d).length?'<em>♪</em>':''}<i>${past?'&nbsp;':MARK[s]}</i></button>`;
   }
-  const ym=iso(a.getTime()).slice(0,7), li=EV.map(e=>[e,e.d.filter(x=>x[0].startsWith(ym)&&(x[0].length<10||x[0]>=today))]).filter(x=>x[1].length);
-  return h+'</div>'+(li.length?`<ul>${li.map(([e,ds])=>`<li><b>${esc(e.n)}</b>${ds.map(x=>x[0].length<10?esc(x[1]):`${jh(x[0])} ${esc(x[1])||'時間未定'}`).join('、')}</li>`).join('')}</ul>`:'')+'</section>';
+  const k7=iso(a.getTime()).slice(0,7), li=EV.map(e=>[e,e.d.filter(x=>x[0].startsWith(k7)&&(x[0].length<10||x[0]>=today))]).filter(x=>x[1].length);
+  return h+'</div>'+(li.length?`<ul>${li.map(([e,ds])=>`<li><b>${esc(tr(e.n))}</b>${ds.map(x=>x[0].length<10?esc(tr(x[1])):`${mdh(x[0])} ${esc(x[1])||T('時間未定','時間未定','time TBA','시간 미정')}`).join(sep)}</li>`).join('')}</ul>`:'')+'</section>';
 }
 function nav(id){
-  const [y,m]=today.split('-').map(Number), f=k=>{const d=new Date(Date.UTC(y,m-1+k,1));return `${d.getUTCFullYear()}年${d.getUTCMonth()+1}月`};
-  return `<nav id="${id}" aria-label="表示する期間"><button class="b" id="${id}p" data-p="-1" ${pg?'':'disabled'}>前の6か月</button><strong>${f(pg*MONTHS)}〜<wbr>${f(pg*MONTHS+MONTHS-1)}</strong><button class="b" id="${id}n" data-p="1" ${pg<PAGES-1?'':'disabled'}>次の6か月</button></nav>`;
+  const [y,m]=today.split('-').map(Number), f=k=>{const d=new Date(Date.UTC(y,m-1+k,1));return ym(d.getUTCFullYear(),d.getUTCMonth()+1)};
+  return `<nav id="${id}" aria-label="${T('表示する期間','顯示期間','Period','표시 기간')}"><button class="b" id="${id}p" data-p="-1" ${pg?'':'disabled'}>${T('前の6か月','前6個月','Previous','이전 6개월')}</button><strong>${f(pg*MONTHS)}${T('〜','～','–','~')}<wbr>${f(pg*MONTHS+MONTHS-1)}</strong><button class="b" id="${id}n" data-p="1" ${pg<PAGES-1?'':'disabled'}>${T('次の6か月','後6個月','Next','다음 6개월')}</button></nav>`;
 }
 function bar(){
-  if(edit)return `<strong>印を選んで、日付をタップしてください</strong><div class="row">${['o','t','x','n'].map(b=>`<button class="b" id="b${b}" data-b="${b}" aria-pressed="${b===brush}">${MARK[b]} ${NAME[b]}</button>`).join('')}</div><div class="row"><button class="b" id="cancel">やめる</button><button class="b main" id="save" ${busy?'disabled':''}>${busy?'保存中':'保存して公開'}</button></div><p role="status">${msg}</p>`;
-  if(!from)return `<strong>チェックインの日を選んでください</strong>`;
-  if(!to)return `<strong>${jh(from)}から。チェックアウトの日を選んでください</strong>`;
-  const ns=nights(), s=ns.map(st), bad=ns.filter(d=>st(d)==='x');
-  const r=bad.length?`${bad.map(jh).join('、')}の夜は満室です。空きが出ることもあるので、ご相談ください。`:s.includes('n')?'確認が必要な日があります。LINEでお調べします。':s.includes('t')?'残りわずかの日があります。お早めにご相談ください。':'空室があります。';
-  const hit=EV.filter(e=>e.d.some(x=>x[0]>=from&&x[0]<=to&&x[0].length===10)), show=hit.length?`<p class="hit">♪ ご滞在中の公演：${esc(hit.map(e=>e.n).join('、'))}</p>`:'';
-  const text=`${jp(from)}〜${jp(to)}の${ns.length}泊で、お部屋の空きを確認したいです。`;
-  return `<strong>${jh(from)}〜${jh(to)} ${ns.length}泊</strong><p>${r}</p>${show}<div class="row"><button class="b" id="copy" data-t="${text}">日程をコピー</button><a class="b main" href="https://line.me/R/oaMessage/${encodeURIComponent(LINE)}/?${encodeURIComponent(text)}" target="_blank" rel="noopener">LINEで相談する</a></div><p role="status">${msg}</p>`;
+  if(!from)return `<strong>${T('チェックインの日を選んでください','請選擇入住日','Choose your check-in date','체크인 날짜를 선택해 주세요')}</strong>`;
+  const A=mdh(from), Z=to&&mdh(to);
+  if(!to)return `<strong>${T(`${A}から。チェックアウトの日を選んでください`,`${A}入住。請選擇退房日`,`From ${A}. Now choose your check-out date`,`${A}부터. 체크아웃 날짜를 선택해 주세요`)}</strong>`;
+  const ns=nights(), k=ns.length, s=ns.map(st), bad=ns.filter(d=>st(d)==='x').map(mdh).join(sep);
+  const r=bad?T(`${bad}の夜は満室です。空きが出ることもあるので、ご相談ください。`,`${bad}當晚客滿。有時會釋出空房，歡迎詢問。`,`Full on ${bad}. Rooms sometimes open up, so please ask.`,`${bad} 밤은 만실입니다. 빈방이 나올 수도 있으니 문의해 주세요.`):s.includes('n')?T('確認が必要な日があります。LINEでお調べします。','有些日期需要確認，請用LINE詢問。','Some nights need checking. Ask me on LINE.','확인이 필요한 날이 있습니다. LINE으로 확인해 드립니다.'):s.includes('t')?T('残りわずかの日があります。お早めにご相談ください。','有些日期所剩不多，請儘早詢問。','Only a few rooms left on some nights. Please ask soon.','객실이 얼마 남지 않은 날이 있습니다. 서둘러 문의해 주세요.'):T('空室があります。','有空房。','Rooms are available.','예약 가능한 객실이 있습니다.');
+  const hit=EV.filter(e=>e.d.some(x=>x[0]>=from&&x[0]<=to&&x[0].length===10)), show=hit.length?`<p class="hit">♪ ${T('ご滞在中の公演：','住宿期間的演出：','Shows during your stay: ','숙박 기간 중 공연: ')}${esc(hit.map(e=>tr(e.n)).join(sep))}</p>`:'';
+  const a=md(from), z=md(to), text=T(`${a}〜${z}の${k}泊で、お部屋の空きを確認したいです。`,`您好，想詢問${a}～${z}共${k}晚是否有空房。`,`Hello, I’d like to check room availability: ${a} – ${z}, ${k} night${k>1?'s':''}.`,`안녕하세요. ${a}~${z} ${k}박으로 빈 객실이 있는지 확인하고 싶습니다.`);
+  return `<strong>${T(`${A}〜${Z} ${k}泊`,`${A}～${Z} ${k}晚`,`${A} – ${Z}, ${k} night${k>1?'s':''}`,`${A}~${Z} ${k}박`)}</strong><p>${r}</p>${show}<div class="row"><button class="b" id="copy" data-t="${text}">${T('日程をコピー','複製日期','Copy dates','일정 복사')}</button><a class="b main" href="${lineURL(text)}" target="_blank" rel="noopener">${T('LINEで相談する','用LINE詢問','Ask on LINE','LINE으로 문의')}</a></div><p role="status">${msg}</p>`;
 }
 function upd(){
-  const t=Date.parse(saved.updated); if(!t)return '最終更新：準備中';
+  const t=Date.parse(saved.updated), U=T('最終更新：','最後更新：','Updated: ','최종 업데이트: '); if(!t)return U+T('準備中','準備中','coming soon','준비 중');
   const d=new Date(t+9*36e5);
-  return `最終更新：${jh(iso(d.getTime()))} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}（韓国時間）`;
+  return `${U}${mdh(iso(d.getTime()))} ${d.getUTCHours()}:${String(d.getUTCMinutes()).padStart(2,'0')}${T('（韓国時間）','（韓國時間）',' (Korea time)',' (한국 시간)')}`;
 }
 function draw(){
   const f=document.activeElement?.id;
-  root.innerHTML=`<header><div><h1>空室カレンダー</h1><p>INSPIREホテルの空室状況です。ご希望の日程を選んでください。</p><div class="key">${Object.keys(MARK).map(k=>`<span><b>${MARK[k]}</b>${NAME[k]}</span>`).join('')}<span><b>♪</b>アリーナ公演</span></div><p class="upd">${upd()}</p>${can&&!edit?'<button class="b edit" id="edit">空室を編集する</button>':''}</div></header>
-<main>${nav('top')}<div class="months">${Array.from({length:MONTHS},(_,k)=>month(pg*MONTHS+k)).join('')}</div>${nav('end')}<p class="note">空室は変わることがあり、この表ではご予約は確定しません。ご予約はカジノクラブ担当のErikaがLINEで承ります。ホテルの公式ページではありません。公演はNAVER ARENA（旧INSPIRE ARENA）の予定で、時刻は韓国時間です。日程は変わることがあるので、公式の案内もご確認ください。</p></main><div class="bar"><div>${bar()}</div></div>`;
+  root.innerHTML=`<header><div><h1>${document.title}</h1><p>${T('INSPIREホテルの空室状況です。ご希望の日程を選んでください。','INSPIRE飯店的空房狀況。請選擇想入住的日期。','Room availability at the INSPIRE hotel. Choose your dates.','INSPIRE 호텔 객실 현황입니다. 원하시는 날짜를 선택해 주세요.')}</p><div class="key">${Object.keys(MARK).map(k=>`<span><b>${MARK[k]}</b>${NAME[k]}</span>`).join('')}<span><b>♪</b>${T('アリーナ公演','場館演出','Arena show','아레나 공연')}</span></div><p class="upd">${upd()}</p></div></header>
+<main>${nav('top')}<div class="months">${Array.from({length:MONTHS},(_,k)=>month(pg*MONTHS+k)).join('')}</div>${nav('end')}<p class="note">${T('空室は変わることがあり、この表ではご予約は確定しません。ご予約はカジノクラブ担当のErikaがLINEで承ります。ホテルの公式ページではありません。公演はNAVER ARENA（旧INSPIRE ARENA）の予定で、時刻は韓国時間です。日程は変わることがあるので、公式の案内もご確認ください。','空房狀況可能會變動，本表不代表訂房完成。訂房由賭場俱樂部的Erika透過LINE受理。本頁不是飯店的官方網頁。演出為NAVER ARENA（原INSPIRE ARENA）的預定，時間為韓國時間。日程可能變更，請一併確認官方公告。','Availability can change, and this calendar does not confirm a booking. Erika of the casino club takes bookings on LINE. This is not the hotel’s official website. Shows are at NAVER ARENA (formerly INSPIRE ARENA) and times are Korea time. Dates may change, so please check the official announcements too.','객실 현황은 바뀔 수 있으며, 이 표만으로 예약이 확정되지는 않습니다. 예약은 카지노 클럽 담당 Erika가 LINE으로 받습니다. 호텔 공식 페이지가 아닙니다. 공연은 NAVER ARENA(구 INSPIRE ARENA) 일정이며 한국 시간 기준입니다. 일정이 바뀔 수 있으니 공식 안내도 확인해 주세요.')}</p></main><div class="bar"><div>${bar()}</div></div>`;
   if(f)$(f)?.focus({preventScroll:true});
 }
-const page=state=>`<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>空室カレンダー</title>
-<meta name="claude:search" content="${document.querySelector('meta[name="claude:search"]').content}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
-<style id="css">${$('css').textContent}</style>
-</head>
-<body>
-<div id="root"></div>
-<script id="state" type="application/json">${JSON.stringify(state).replace(/</g,'\\u003c')}<\/script>
-<script id="app">${$('app').textContent}<\/script>
-</body>
-</html>
-`;
-async function save(){
-  busy=true;msg='';draw();
-  try{
-    const a=await window.claude?.use('artifact'); if(!a)throw{code:'none'};
-    const keep=Object.fromEntries(Object.entries(days).filter(([d,s])=>d>=today&&s!=='n').sort());
-    await a.publish(page({days:keep,updated:new Date().toISOString(),events:EV}));
-    stash(null);msg='保存しました。';
-  }catch(e){
-    msg=e.code==='conflict'?'ほかの更新が先に入りました。読み込み直してから、もう一度保存してください。':'保存できませんでした。入力は残っています。少し待って、もう一度お試しください。';
-  }
-  busy=false;draw();
-}
 root.addEventListener('click',async e=>{
-  const b=e.target.closest('button'); if(!b||busy)return;
+  const b=e.target.closest('button'); if(!b)return;
   msg='';
   if(b.dataset.p){pg+=+b.dataset.p;draw();$('top').scrollIntoView();return}
-  if(b.dataset.d){
-    const d=b.dataset.d;
-    if(edit){days[d]=brush;stash(days)}
-    else if(!from||to||d<=from){from=d;to=''}
-    else to=d;
-  }
-  else if(b.dataset.b)brush=b.dataset.b;
-  else if(b.id==='edit'){edit=true;from=to=''}
-  else if(b.id==='cancel'){edit=false;days={...saved.days};stash(null)}
-  else if(b.id==='save')return save();
-  else if(b.id==='copy'){try{await navigator.clipboard.writeText(b.dataset.t);msg='コピーしました。'}catch{msg=b.dataset.t}}
+  if(b.dataset.d){const d=b.dataset.d;if(!from||to||d<=from){from=d;to=''}else to=d}
+  else if(b.id==='copy'){try{await navigator.clipboard.writeText(b.dataset.t);msg=T('コピーしました。','已複製。','Copied.','복사했습니다.')}catch{msg=b.dataset.t}}
   draw();
 });
 draw();
-(async()=>{
-  const u=await window.claude?.use('user'); can=(await u?.canEdit())??false;
-  if(!can)return;
-  try{const d=JSON.parse(sessionStorage.getItem('draft'));if(d&&!same(d,saved.days)){days=d;edit=true}else stash(null)}catch{}
-  draw();
-})();
 }
 </script>
 </body>

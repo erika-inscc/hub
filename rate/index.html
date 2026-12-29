@@ -31,59 +31,64 @@ ul{list-style:none}li{padding:10px 0;border-top:2px dotted var(--mid)}li:first-c
 button:focus-visible,a:focus-visible{outline:3px solid var(--deep);outline-offset:2px}
 .note{font-size:14px;color:var(--sub);margin-top:22px}
 </style>
+<script src="../lang.js"></script>
 </head>
 <body>
-<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
-<header><div><h1>カジノの両替レート</h1><p id="at"></p></div></header>
+<script>langBar()</script>
+<header><div><h1 data-t="賭場匯率|Casino exchange rates|카지노 환율">カジノの両替レート</h1><p id="at"></p></div></header>
 <main>
-<div class="card imp" id="old" hidden><h2>今日のレートではありません</h2><p>計算は目安としてご覧ください。<br>今日のレートは、LINEでお気軽にどうぞ。</p></div>
+<div class="card imp" id="old" hidden><h2 data-t="這不是今天的匯率|These aren’t today’s rates|오늘의 환율이 아닙니다">今日のレートではありません</h2><p data-t="計算結果僅供參考。&lt;br&gt;今天的匯率，歡迎用LINE詢問。|Please use the result as a guide only.&lt;br&gt;Ask me on LINE for today’s rate.|계산 결과는 참고용입니다.&lt;br&gt;오늘의 환율은 LINE으로 편하게 문의해 주세요.">計算は目安としてご覧ください。<br>今日のレートは、LINEでお気軽にどうぞ。</p></div>
 <div id="on">
 <div class="card">
-<label for="cur">通貨</label><select id="cur"></select>
-<div class="dir" role="group" aria-label="計算の向き"><button id="d0"></button><button id="d1"></button></div>
-<label for="amt">金額</label>
+<label for="cur" data-t="貨幣|Currency|통화">通貨</label><select id="cur"></select>
+<div class="dir" role="group" aria-label="⇄"><button id="d0"></button><button id="d1"></button></div>
+<label for="amt" data-t="金額|Amount|금액">金額</label>
 <div class="in"><input id="amt" inputmode="numeric" autocomplete="off" value="100,000"><span id="u"></span></div>
-<div class="out" aria-live="polite"><span class="s">およそ</span><b id="res"></b><p class="s" id="how"></p></div>
+<div class="out" aria-live="polite"><span class="s" data-t="約|About|약">およそ</span><b id="res"></b><p class="s" id="how"></p></div>
 </div>
-<div class="card"><h2>レート一覧</h2><p class="s">単位はウォンです。</p><table><thead><tr><th>通貨</th><th>ウォンに替える</th><th id="sh">ウォンから戻す</th></tr></thead><tbody id="all"></tbody></table></div>
+<div class="card"><h2 data-t="匯率一覽|All rates|환율표">レート一覧</h2><p class="s" data-t="單位：韓元|In Korean won (KRW)|단위: 원">単位はウォンです。</p><table><thead><tr><th data-t="貨幣|Currency|통화">通貨</th><th data-t="換成韓元|To won|원화로 환전">ウォンに替える</th><th id="sh" data-t="韓元換回|From won|원화에서 환전">ウォンから戻す</th></tr></thead><tbody id="all"></tbody></table></div>
 </div>
-<div class="card" id="off" hidden><h2>レートは準備中です</h2><p>今日のレートは、LINEでお気軽にどうぞ。</p></div>
-<div class="card"><h2>両替するときに</h2><ul><li>現金でチップを買ったときのレートは、<br>7日間そのまま使えます。</li><li>円に戻すときは、レシートが必要です。<br>なくさないように保管してください。</li></ul></div>
-<div class="card imp"><h2>わからないことがあれば</h2><a class="line" href="https://line.me/R/oaMessage/%40298kqlaa/?%E4%BB%8A%E6%97%A5%E3%81%AE%E3%83%AC%E3%83%BC%E3%83%88%E3%82%92%E6%95%99%E3%81%88%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82" target="_blank" rel="noopener">ErikaにLINEする</a></div>
-<p class="note">実際のレートと金額は、両替するときに<br>カジノのキャッシャーでご確認ください。<br>カジノクラブ担当のErikaがまとめたページで、カジノの公式ページではありません。</p>
+<div class="card" id="off" hidden><h2 data-t="匯率準備中|Rates coming soon|환율 준비 중입니다">レートは準備中です</h2><p data-t="今天的匯率，歡迎用LINE詢問。|Ask me on LINE for today’s rate.|오늘의 환율은 LINE으로 편하게 문의해 주세요.">今日のレートは、LINEでお気軽にどうぞ。</p></div>
+<div class="card"><h2 data-t="換匯須知|Good to know|환전 안내">両替するときに</h2><ul><li data-t="用現金買籌碼時的匯率，7天內有效。|The rate you get when you buy chips with cash stays valid for 7 days.|현금으로 칩을 살 때의 환율은 7일간 그대로 적용됩니다.">現金でチップを買ったときのレートは、<br>7日間そのまま使えます。</li><li data-t="換回原本的貨幣時需要收據，請妥善保管。|You need the receipt to change back into your own currency. Please keep it safe.|원래 통화로 다시 바꿀 때는 영수증이 필요합니다. 잃어버리지 않도록 보관해 주세요.">円に戻すときは、レシートが必要です。<br>なくさないように保管してください。</li></ul></div>
+<div class="card imp"><h2 data-t="有任何問題|Any questions?|궁금한 점이 있으면">わからないことがあれば</h2><a class="line" id="ln" data-t="用LINE聯絡Erika|Message Erika on LINE|Erika에게 LINE 보내기" href="https://line.me/R/oaMessage/%40298kqlaa/?%E4%BB%8A%E6%97%A5%E3%81%AE%E3%83%AC%E3%83%BC%E3%83%88%E3%82%92%E6%95%99%E3%81%88%E3%81%A6%E3%81%8F%E3%81%A0%E3%81%95%E3%81%84%E3%80%82" target="_blank" rel="noopener">ErikaにLINEする</a></div>
+<p class="note" data-t="實際匯率與金額，請在換匯時向賭場櫃檯（Cashier）確認。&lt;br&gt;本頁由賭場俱樂部的Erika整理，不是賭場的官方網頁。|Please confirm the actual rate and amount at the casino cashier when you exchange.&lt;br&gt;Put together by Erika of the casino club. This is not the casino’s official website.|실제 환율과 금액은 환전할 때 카지노 캐셔에서 확인해 주세요.&lt;br&gt;카지노 클럽 담당 Erika가 정리한 페이지이며, 카지노 공식 페이지가 아닙니다.">実際のレートと金額は、両替するときに<br>カジノのキャッシャーでご確認ください。<br>カジノクラブ担当のErikaがまとめたページで、カジノの公式ページではありません。</p>
 </main>
 <script id="state" type="application/json">{"at":"2026-12-28","until":"2026-12-28","r":[["JPY",1,8.01,8.38],["USD",1,1298,1358],["TWD",1,37.25,43.69],["HKD",1,165,173],["CNY",1,189,211],["SGD",1,997.43,1048.62],["EUR",1,1386.51,1457.1],["GBP",1,1657.12,1741.82],["CAD",1,903.18,949.34],["AUD",1,843.59,886.71],["THB",1,36.09,41.52],["MYR",1,292.46,340.35]]}</script>
 <script>
+langSwap();document.title=T('カジノの両替レート','賭場匯率','Casino exchange rates','카지노 환율');
+document.getElementById('ln').href=lineURL(T('今日のレートを教えてください。','您好，請問今天的匯率是多少？','Hello, could you tell me today’s rate?','안녕하세요. 오늘의 환율을 알려 주세요.'));
 // at=レート表の日付(YYYY-MM-DD)、until=そのレートを使える最後の日（なければ、金曜は日曜まで、ほかはその日だけ。祝日が続くときに書く）、r=[通貨コード, 単位, ウォンに替えるレート, 戻すレート(なければnull)]。例 ["JPY",100,900,920]
 const S=JSON.parse(document.getElementById('state').textContent),$=i=>document.getElementById(i);
 const N={JPY:['日本円','円'],USD:['米ドル','ドル'],TWD:['台湾ドル','台湾ドル'],HKD:['香港ドル','香港ドル'],CNY:['中国元','元'],SGD:['シンガポールドル','SGドル'],EUR:['ユーロ','ユーロ'],GBP:['英ポンド','ポンド'],CAD:['カナダドル','カナダドル'],AUD:['オーストラリアドル','豪ドル'],THB:['タイバーツ','バーツ'],MYR:['マレーシアリンギット','リンギット']};
+if(LANG!=='ja'){const Z={zh:{JPY:['日圓','日圓'],USD:['美元','美元'],TWD:['新台幣','台幣'],HKD:['港幣','港幣'],CNY:['人民幣','人民幣'],SGD:['新加坡幣','新幣'],EUR:['歐元','歐元'],GBP:['英鎊','英鎊'],CAD:['加幣','加幣'],AUD:['澳幣','澳幣'],THB:['泰銖','泰銖'],MYR:['馬來西亞令吉','令吉']},ko:{JPY:['일본 엔','엔'],USD:['미국 달러','달러'],TWD:['대만 달러','대만 달러'],HKD:['홍콩 달러','홍콩 달러'],CNY:['중국 위안','위안'],SGD:['싱가포르 달러','싱가포르 달러'],EUR:['유로','유로'],GBP:['영국 파운드','파운드'],CAD:['캐나다 달러','캐나다 달러'],AUD:['호주 달러','호주 달러'],THB:['태국 바트','바트'],MYR:['말레이시아 링깃','링깃']},en:{JPY:'Japanese yen',USD:'US dollar',TWD:'Taiwan dollar',HKD:'Hong Kong dollar',CNY:'Chinese yuan',SGD:'Singapore dollar',EUR:'Euro',GBP:'British pound',CAD:'Canadian dollar',AUD:'Australian dollar',THB:'Thai baht',MYR:'Malaysian ringgit'}}[LANG];for(const k in N)N[k]=LANG==='en'?[Z[k],k]:Z[k]}
+const K=T('ウォン','韓元','KRW','원'),sp=T('','',' ','');
 const f=n=>Math.floor(n+1e-6).toLocaleString('ja-JP'),r2=n=>n.toLocaleString('ja-JP',{maximumFractionDigits:4});
-let c=0,d=0;
+let c=Math.max(0,S.r.findIndex(x=>x[0]===T('JPY','TWD','USD','USD'))),d=0;
 const conv=v=>{const [,u,b,s]=S.r[c];return d?v/(s||b)*u:v*b/u};
 function draw(){
-  const [k,u,b,s]=S.r[c],n=N[k]||[k,k],a=d?'ウォン':n[1],z=d?n[1]:'ウォン';
-  $('d0').textContent=n[1]+' → ウォン';$('d1').textContent='ウォン → '+n[1];
+  const [k,u,b,s]=S.r[c],n=N[k]||[k,k],a=d?K:n[1],z=sp+(d?n[1]:K);
+  $('d0').textContent=n[1]+' → '+K;$('d1').textContent=K+' → '+n[1];
   $('d0').setAttribute('aria-pressed',!d);$('d1').setAttribute('aria-pressed',!!d);
   $('u').textContent=a;const v=+$('amt').value.replace(/\D/g,'')||0;
   $('res').textContent=f(conv(v))+z;
-  $('how').textContent=u+n[1]+' = '+r2(d?(s||b):b)+'ウォン'+(d&&!s?'（ウォンに替えたときのレートで計算）':'');
+  $('how').textContent=u+sp+n[1]+' = '+r2(d?(s||b):b)+sp+K;
 }
 const today=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 if(S.r.length&&S.at){
-  const D=x=>new Date(x+'T00:00Z'),day=x=>`${D(x).getUTCMonth()+1}月${D(x).getUTCDate()}日（${'日月火水木金土'[D(x).getUTCDay()]}）`;
+  const D=x=>new Date(x+'T00:00Z'),day=mdl;
   const end=[S.until||'',new Date(+D(S.at)+(D(S.at).getUTCDay()===5?2:0)*864e5).toISOString().slice(0,10)].sort()[1],ok=today<=end;
-  $('at').innerHTML=ok&&today>S.at?`今日 ${day(today)}のレートです。<br><span class="s">レート表の日付は${day(S.at)}です。<br>土日や祝日は、前の平日のレートのままです。</span>`:`${ok?'今日 ':''}${day(S.at)}のレートです。`;
+  $('at').innerHTML=ok&&today>S.at?T(`今日 ${day(today)}のレートです。`,`今天 ${day(today)}的匯率`,`Today’s rates, ${day(today)}`,`오늘 ${day(today)} 환율입니다.`)+'<br><span class="s">'+T(`レート表の日付は${day(S.at)}です。<br>土日や祝日は、前の平日のレートのままです。`,`匯率表日期為${day(S.at)}。<br>週末和假日沿用前一個平日的匯率。`,`Rate board dated ${day(S.at)}.<br>Weekends and holidays keep the previous weekday’s rates.`,`환율표 날짜는 ${day(S.at)}입니다.<br>주말과 공휴일에는 직전 평일 환율이 그대로 적용됩니다.`)+'</span>':ok?T(`今日 ${day(S.at)}のレートです。`,`今天 ${day(S.at)}的匯率`,`Today’s rates, ${day(S.at)}`,`오늘 ${day(S.at)} 환율입니다.`):T(`${day(S.at)}のレートです。`,`${day(S.at)}的匯率`,`Rates for ${day(S.at)}`,`${day(S.at)} 환율입니다.`);
   $('old').hidden=ok;
-  $('cur').innerHTML=S.r.map((x,i)=>`<option value="${i}">${(N[x[0]]||[x[0]])[0]}（${x[0]}）</option>`).join('');
+  $('cur').innerHTML=S.r.map((x,i)=>`<option value="${i}" ${i===c?'selected':''}>${(N[x[0]]||[x[0]])[0]}${T('（','（',' (','(')}${x[0]}${T('）','）',')',')')}</option>`).join('');
   $('cur').onchange=e=>{c=+e.target.value;start()};
   const any=S.r.some(x=>x[3]);$('sh').hidden=!any;
-  $('all').innerHTML=S.r.map(x=>`<tr><th>${x[1]}${(N[x[0]]||[0,x[0]])[1]}</th><td>${r2(x[2])}</td>${any?`<td>${x[3]?r2(x[3]):'—'}</td>`:''}</tr>`).join('');
-  function start(){$('amt').value=f(d?1e6:S.r[c][0]==='JPY'?1e5:1000);draw()}
+  $('all').innerHTML=S.r.map(x=>`<tr><th>${x[1]}${sp}${(N[x[0]]||[0,x[0]])[1]}</th><td>${r2(x[2])}</td>${any?`<td>${x[3]?r2(x[3]):'—'}</td>`:''}</tr>`).join('');
+  function start(){$('amt').value=f(d?1e6:S.r[c][0]==='JPY'?1e5:S.r[c][0]==='TWD'?1e4:1000);draw()}
   $('d0').onclick=()=>{d=0;start()};$('d1').onclick=()=>{d=1;start()};
   $('amt').oninput=e=>{const v=e.target.value.normalize('NFKC').replace(/\D/g,'').slice(0,12);e.target.value=v?(+v).toLocaleString('ja-JP'):'';draw()};
   $('amt').onfocus=e=>e.target.select();
   start();
-}else{$('at').textContent='円やドルが、何ウォンになるかの目安です。';$('on').hidden=true;$('off').hidden=false}
+}else{$('at').textContent=T('円やドルが、何ウォンになるかの目安です。','換算韓元的參考。','A guide to how much you get in won.','원화로 얼마가 되는지 참고해 주세요.');$('on').hidden=true;$('off').hidden=false}
 </script>
 </body>
 </html>

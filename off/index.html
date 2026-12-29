@@ -43,98 +43,40 @@ main{padding:22px 16px 40px}main:has(+.bar){padding-bottom:210px}
 .note{margin:14px auto 0;font-size:15px;color:var(--sub);max-width:42em}
 .done{text-align:center;padding-bottom:20px}
 </style>
+<script src="../lang.js"></script>
 </head>
 <body>
-<a href="../" style="display:block;background:#ffcfde;color:#b03a68;font:700 14px/1.4 'Zen Maru Gothic','Hiragino Maru Gothic ProN','PingFang TC',sans-serif;padding:14px 20px 0;text-decoration:none"><span style="display:block;max-width:1100px;margin:auto">‹ ご案内トップ</span></a>
+<script>langBar()</script>
 <div id="root"></div>
 <script id="state" type="application/json">{"months": ["2026-12", "2027-01"], "off": ["2026-12-27", "2026-12-28", "2027-01-03", "2027-01-06", "2027-01-07", "2027-01-11", "2027-01-15", "2027-01-19", "2027-01-20", "2027-01-23", "2027-01-26", "2027-01-27", "2027-01-28", "2027-01-31"], "updated": "2026-12-27T00:00:00+09:00"}</script>
 <script id="app">
 {
-const W='日月火水木金土', $=i=>document.getElementById(i), root=$('root');
-const saved=JSON.parse($('state').textContent);
-let off=new Set(saved.off), months=[...saved.months], edit=false, can=false, msg='', busy=false;
+const $=i=>document.getElementById(i), saved=JSON.parse($('state').textContent), off=new Set(saved.off), months=saved.months;
 const DAY=864e5, iso=t=>new Date(t).toISOString().slice(0,10), ts=s=>Date.parse(s+'T00:00:00Z');
 const today=iso(Date.now()+9*36e5), now=today.slice(0,7);
-const jp=s=>{const d=new Date(ts(s));return `${d.getUTCMonth()+1}/${d.getUTCDate()}(${W[d.getUTCDay()]})`};
-const jh=s=>jp(s).replace(/(\(.\))/,'<small>$1</small>');
-const next=ym=>{const [y,m]=ym.split('-').map(Number);return iso(Date.UTC(y,m,1)).slice(0,7)};
-const stash=v=>{try{v?sessionStorage.setItem('off',JSON.stringify(v)):sessionStorage.removeItem('off')}catch{}};
-const pack=()=>({months:[...months].sort(),off:[...off].sort()});
-
+const next=k=>{const [y,m]=k.split('-').map(Number);return iso(Date.UTC(y,m,1)).slice(0,7)};
+document.title=T('Erikaのお休み','Erika休假日','Erika’s days off','Erika 휴무일');
 function hero(){
-  if(!months.includes(now))return '<p class="now">今月の予定は準備中です</p>';
-  if(!off.has(today))return '<p class="now">今日は出勤日です</p>';
+  if(!months.includes(now))return `<p class="now">${T('今月の予定は準備中です','本月的班表準備中','This month’s schedule is coming soon','이번 달 일정은 준비 중입니다')}</p>`;
+  if(!off.has(today))return `<p class="now">${T('今日は出勤日です','今天上班','I’m working today','오늘은 근무일입니다')}</p>`;
   let d=today; while(months.includes(d.slice(0,7))&&off.has(d))d=iso(ts(d)+DAY);
-  return `<p class="now">今日はお休みです</p>${months.includes(d.slice(0,7))?`<p>次の出勤は${jh(d)}です。</p>`:''}`;
+  const x=mdh(d);
+  return `<p class="now">${T('今日はお休みです','今天休假','I’m off today','오늘은 휴무일입니다')}</p>${months.includes(d.slice(0,7))?`<p>${T(`次の出勤は${x}です。`,`下次上班：${x}`,`Back at work: ${x}`,`다음 근무일은 ${x}입니다.`)}</p>`:''}`;
 }
-function month(ym){
-  const [y,m]=ym.split('-').map(Number), n=new Date(Date.UTC(y,m,0)).getUTCDate();
-  const first=ym===now?Math.max(1,+today.slice(8)-new Date(ts(today)).getUTCDay()):1;
-  let h=`<section><h2>${y}年${m}月</h2><div class="g">`+[...W].map(w=>`<span>${w}</span>`).join('');
+function month(k){
+  const [y,m]=k.split('-').map(Number), n=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const first=k===now?Math.max(1,+today.slice(8)-new Date(ts(today)).getUTCDay()):1;
+  let h=`<section><h2>${ym(y,m)}</h2><div class="g">`+WD.map(w=>`<span>${w}</span>`).join('');
   for(let i=first;i<=n;i++){
-    const d=`${ym}-${String(i).padStart(2,'0')}`, o=off.has(d), past=d<today, t=edit&&!past?'button':'div';
-    h+=`<${t} class="d${o?' off':''}${past?' past':''}${d===today?' today':''}" id="d${d}" ${t==='button'?`data-d="${d}" aria-pressed="${o}"`:''} ${i===first?`style="grid-column:${new Date(ts(d)).getUTCDay()+1}"`:''} aria-label="${jp(d)} ${o?'お休み':'出勤'}"><b>${i}</b></${t}>`;
+    const d=`${k}-${String(i).padStart(2,'0')}`, o=off.has(d);
+    h+=`<div class="d${o?' off':''}${d<today?' past':''}${d===today?' today':''}" ${i===first?`style="grid-column:${new Date(ts(d)).getUTCDay()+1}"`:''} role="img" aria-label="${md(d)} ${o?T('お休み','休假','Off','휴무'):T('出勤','上班','Working','근무')}"><b>${i}</b></div>`;
   }
   return h+'</div></section>';
 }
-function upd(){
-  const t=Date.parse(saved.updated); if(!t)return '';
-  return `<p class="upd">最終更新：${jh(iso(t+9*36e5))}</p>`;
-}
-function draw(){
-  const f=document.activeElement?.id, ms=months.filter(x=>x>=now).sort(), nx=next(ms.at(-1)||now);
-  root.innerHTML=`<header><div><h1>Erikaのお休み</h1>${hero()}<p class="key"><i></i>リボンの日がお休みです</p>${upd()}${can&&!edit?'<button class="b edit" id="edit">お休みを編集する</button>':''}</div></header>
-<main><div class="months">${ms.map(month).join('')}</div><p class="next">${+nx.slice(5)}月の予定は、決まりしだいお知らせします。</p>
-<p class="note">お休みの日も、公式LINEはいつでも送ってください。お返事が少し遅くなることがあります。お休みの日のご来訪は、別のスタッフがご案内します。予定は変わることがあります。</p></main>
-${edit?`<div class="bar"><div><strong>日付をタップすると、お休みと出勤が切り替わります</strong><div class="row"><button class="b" id="add">${+nx.slice(5)}月を追加</button><button class="b" id="cancel">やめる</button><button class="b main" id="save" ${busy?'disabled':''}>${busy?'保存中':'保存して公開'}</button></div><p role="status">${msg}</p></div></div>`:`<p class="done" role="status">${msg}</p>`}`;
-  if(f)$(f)?.focus({preventScroll:true});
-}
-const page=state=>`<!DOCTYPE html>
-<html lang="ja">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Erikaのお休み</title>
-<meta name="claude:search" content="${document.querySelector('meta[name="claude:search"]').content}">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&display=swap">
-<style id="css">${$('css').textContent}</style>
-</head>
-<body>
-<div id="root"></div>
-<script id="state" type="application/json">${JSON.stringify(state).replace(/</g,'\\u003c')}<\/script>
-<script id="app">${$('app').textContent}<\/script>
-</body>
-</html>
-`;
-async function save(){
-  busy=true;msg='';draw();
-  try{
-    const a=await window.claude?.use('artifact'); if(!a)throw{code:'none'};
-    const p=pack();
-    await a.publish(page({months:p.months.filter(x=>x>=now),off:p.off.filter(d=>d>=now+'-01'),updated:new Date().toISOString()}));
-    stash(null);edit=false;msg='保存しました。';
-  }catch(e){
-    msg=e.code==='conflict'?'ほかの更新が先に入りました。読み込み直してから、もう一度保存してください。':'保存できませんでした。入力は残っています。少し待って、もう一度お試しください。';
-  }
-  busy=false;draw();
-}
-root.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b||busy)return;
-  msg='';
-  if(b.dataset.d){const d=b.dataset.d;off.has(d)?off.delete(d):off.add(d);stash(pack())}
-  else if(b.id==='edit')edit=true;
-  else if(b.id==='add'){const ms=months.filter(x=>x>=now).sort();months.push(next(ms.at(-1)||now));stash(pack())}
-  else if(b.id==='cancel'){edit=false;off=new Set(saved.off);months=[...saved.months];stash(null)}
-  else if(b.id==='save')return save();
-  draw();
-});
-draw();
-(async()=>{
-  const u=await window.claude?.use('user'); can=(await u?.canEdit())??false;
-  if(!can)return;
-  try{const d=JSON.parse(sessionStorage.getItem('off'));if(d&&JSON.stringify(d)!==JSON.stringify(pack())){off=new Set(d.off);months=d.months;edit=true}}catch{}
-  draw();
-})();
+const u=Date.parse(saved.updated), ms=months.filter(x=>x>=now).sort(), nm=mon(+next(ms.at(-1)||now).slice(5));
+$('root').innerHTML=`<header><div><h1>${T('Erikaのお休み','Erika休假日','Erika’s days off','Erika 휴무일')}</h1>${hero()}<p class="key"><i></i>${T('リボンの日がお休みです','有蝴蝶結的日子休假','Days with a bow are my days off','리본이 있는 날이 휴무일입니다')}</p>${u?`<p class="upd">${T('最終更新：','最後更新：','Updated: ','최종 업데이트: ')}${mdh(iso(u+9*36e5))}</p>`:''}</div></header>
+<main><div class="months">${ms.map(month).join('')}</div><p class="next">${T(`${nm}の予定は、決まりしだいお知らせします。`,`${nm}的班表確定後會公布。`,`The ${nm} schedule will be posted once it’s set.`,`${nm} 일정은 정해지는 대로 알려 드리겠습니다.`)}</p>
+<p class="note">${T('お休みの日も、公式LINEはいつでも送ってください。お返事が少し遅くなることがあります。お休みの日のご来訪は、別のスタッフがご案内します。予定は変わることがあります。','休假日也歡迎隨時用官方LINE聯絡，回覆可能會稍慢。休假日來訪時，由其他同事為您服務。班表可能會變動。','You can message me on LINE any time, even on my days off. My reply may take a little longer. If you visit on a day I’m off, another member of staff will look after you. The schedule may change.','휴무일에도 공식 LINE으로 언제든지 연락 주세요. 답장이 조금 늦어질 수 있습니다. 휴무일에 방문하시면 다른 직원이 안내해 드립니다. 일정은 변경될 수 있습니다.')}</p></main>`;
 }
 </script>
 </body>
