@@ -85,16 +85,44 @@ const LN=(c,w=2)=>`fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap=
 const CLOUD=(f='#fde8ef')=>`<path d="M19 42a9.500 9.500 0 0 1-.6-19 14 14 0 0 1 26.800-2.400A10.800 10.800 0 0 1 46 42z" fill="${f}" stroke="#b5788d" stroke-width="2" stroke-linejoin="round"/>`;
 const SUN=`<circle cx="32" cy="32" r="11" fill="#fbeed3" stroke="#c39a55" stroke-width="2"/><g ${LN('#c39a55')}>${[0,45,90,135,180,225,270,315].map(a=>`<path d="M32 10v5" transform="rotate(${a} 32 32)"/>`).join('')}</g>`;
 const FLAKE=(x,y)=>`<g ${LN('#7d9dbb',1.7)} transform="translate(${x} ${y})"><path d="M0-4v8M-3.500-2l7 4M-3.500 2l7-4"/></g>`, DROP=(x,y)=>`<path d="M${x+1.500} ${y-4}l-3 8" ${LN('#7d9dbb')}/>`;
-const SKY={clear:[T('晴れ','晴','Sunny','맑음'),SUN],partly_cloudy:[T('晴れ時々くもり','晴時多雲','Partly cloudy','대체로 맑음'),`<g transform="translate(14 -5) scale(.85)">${SUN}</g><g transform="translate(-2 9)">${CLOUD()}</g>`],cloudy:[T('くもり','多雲','Cloudy','흐림'),`<g transform="translate(0 5)">${CLOUD('#f4e9ed')}</g>`],rain:[T('雨','雨','Rain','비'),CLOUD('#f4e9ed')+DROP(21,52)+DROP(32,52)+DROP(43,52)],snow:[T('雪','雪','Snow','눈'),CLOUD()+FLAKE(20,52)+FLAKE(32,56)+FLAKE(44,52)],sleet:[T('みぞれ','雨夾雪','Sleet','진눈깨비'),CLOUD('#f4e9ed')+DROP(20,52)+FLAKE(32,54)+DROP(44,52)]};
+const SKY={clear:[T('晴れ','晴','Clear','맑음'),SUN],clear_night:[T('晴れ','晴','Clear','맑음'),'<path d="M40 12A21 21 0 1 0 53 41 17 17 0 0 1 40 12Z" fill="#fff3d6" stroke="#c39a4a" stroke-width="2.5" stroke-linejoin="round"/>'],partly_cloudy:[T('晴れ時々くもり','晴時多雲','Partly cloudy','대체로 맑음'),`<g transform="translate(14 -5) scale(.85)">${SUN}</g><g transform="translate(-2 9)">${CLOUD()}</g>`],cloudy:[T('くもり','多雲','Cloudy','흐림'),`<g transform="translate(0 5)">${CLOUD('#f4e9ed')}</g>`],rain:[T('雨','雨','Rain','비'),CLOUD('#f4e9ed')+DROP(21,52)+DROP(32,52)+DROP(43,52)],snow:[T('雪','雪','Snow','눈'),CLOUD()+FLAKE(20,52)+FLAKE(32,56)+FLAKE(44,52)],sleet:[T('みぞれ','雨夾雪','Sleet','진눈깨비'),CLOUD('#f4e9ed')+DROP(20,52)+FLAKE(32,54)+DROP(44,52)]};
 const sky=c=>SKY[c]||SKY[/snow|flurr/.test(c)?'snow':/sleet|ice|hail/.test(c)?'sleet':/rain|storm|drizzle|shower|thunder/.test(c)?'rain':/partly|mostly_clear/.test(c)?'partly_cloudy':'cloudy'];
 const pic=(c,z)=>`<svg viewBox="0 0 64 64" width="${z}" height="${z}" role="img" aria-label="${sky(c)[0]}">${sky(c)[1]}</svg>`;
+// 天気：ページを開いたときに、ノルウェー気象研究所（MET Norway、CC BY 4.0）の予報を直接読む。1時間は同じものを使う
+const WXURL='https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=37.466&lon=126.39';
+let wx=null, wxState='wait';
+const wkind=c=>/sleet/.test(c)?'sleet':/snow/.test(c)?'snow':/rain/.test(c)?'rain':/^(clearsky|fair)/.test(c)?'clear':/^partly/.test(c)?'partly_cloudy':'cloudy';
+function readWx(j){
+  const by={}, ser=j.properties.timeseries;
+  for(const e of ser){
+    const k=new Date(Date.parse(e.time)+9*36e5), d=k.toISOString().slice(0,10), o=by[d]??={t:[],w:[],day:'',n:0}, x=e.data, p=x.next_1_hours||x.next_6_hours;
+    o.n++; o.t.push(x.instant.details.air_temperature);
+    if(!x.next_1_hours)for(const m of ['air_temperature_max','air_temperature_min']){const v=x.next_6_hours?.details?.[m];if(typeof v==='number'&&k.getUTCHours()<=18)o.t.push(v)}
+    if(p)o.w.push([p.summary.symbol_code,p.details.precipitation_amount||0]);
+    const h=k.getUTCHours(), c=(x.next_12_hours||x.next_6_hours||p)?.summary.symbol_code;
+    if(c&&(!o.day||h===9))o.day=c;
+  }
+  return {at:Date.now(),now:Math.round(ser[0].data.instant.details.air_temperature),nowk:(c=>/^(clearsky|fair)_night/.test(c)?'clear_night':wkind(c))((ser[0].data.next_1_hours||ser[0].data.next_6_hours).summary.symbol_code),
+    d:Object.entries(by).filter(([d,o],i)=>i===0||o.n>=4).map(([d,o])=>{
+      const mm=o.w.reduce((a,x)=>a+x[1],0), wet=o.w.filter(x=>/rain|snow|sleet/.test(x[0])).sort((a,b)=>b[1]-a[1])[0], dry=wkind(o.day||'cloudy');
+      return [d,mm>=.5&&wet?wkind(wet[0]):/rain|snow|sleet/.test(dry)?'cloudy':dry,Math.round(Math.max(...o.t)),Math.round(Math.min(...o.t)),mm];
+    })};
+}
+async function loadWx(){
+  let old; try{old=JSON.parse(localStorage.getItem('wx1'))}catch{}
+  if(old?.d&&Date.now()-old.at<36e5){wx=old;wxState='ok';draw();return}
+  try{const r=await fetch(WXURL);if(!r.ok)throw r.status;wx=readWx(await r.json());wxState='ok';try{localStorage.setItem('wx1',JSON.stringify(wx))}catch{}}
+  catch{if(old?.d&&Date.now()-old.at<432e5){wx=old;wxState='ok'}else wxState='none'}
+  draw();
+}
 function weather(){
-  const ds=(saved.weather?.d||[]).filter(x=>x[0]>=today).slice(0,8); if(!ds.length)return '';
-  const [d,c,hi,lo]=ds[0], k=sky(c)[0], kind=Object.keys(SKY).find(x=>SKY[x]===sky(c)), gap=T('','',' ',' ');
+  if(wxState==='wait')return `<div class="wx" style="min-height:300px;display:grid;place-items:center"><p>${T('天気を読み込んでいます','正在讀取天氣','Loading the weather','날씨를 불러오는 중입니다')}</p></div>`;
+  const ds=(wx?.d||[]).filter(x=>x[0]>=today).slice(0,8); if(wxState!=='ok'||!ds.length||ds[0][0]!==today)return '';
+  const [d,c,hi]=ds[0], kind=c, gap=T('','',' ',' '), u=new Date(wx.at+9*36e5), hm=`${u.getUTCHours()}:${String(u.getUTCMinutes()).padStart(2,'0')}`;
   const wet=kind==='snow'||kind==='sleet'?T('足元がすべりやすいので、歩きやすい靴がおすすめです。','地面容易滑，建議穿好走的鞋。','It may be slippery, so wear comfortable shoes.','길이 미끄러울 수 있으니 편한 신발을 신으세요.'):kind==='rain'?T('傘があると安心です。','建議帶傘。','Bring an umbrella.','우산을 챙기시면 좋습니다.'):'';
   const wear=hi<=3?T('とても寒いです。ダウンと手袋、カイロでお出かけください。','非常冷。請穿羽絨外套，戴手套，帶暖暖包。','Very cold. Wear a down jacket and gloves.','매우 춥습니다. 패딩과 장갑, 핫팩을 준비하세요.'):hi<=10?T('寒いので、厚手のコートがおすすめです。','天氣冷，建議穿厚外套。','Cold. A thick coat is best.','추우니 두꺼운 코트를 추천합니다.'):hi<=17?T('上着が1枚あると安心です。','建議帶一件外套。','Bring a jacket.','겉옷을 한 벌 챙기시면 좋습니다.'):hi<=24?T('過ごしやすい気温です。羽織るものがあると便利です。','氣溫舒適，可帶件薄外套。','Pleasant weather. A light layer is handy.','지내기 좋은 기온입니다. 얇은 겉옷이 있으면 좋습니다.'):T('暑くなります。飲み物を持ってお出かけください。','天氣炎熱，外出請帶飲料。','Hot. Take a drink with you.','더우니 마실 것을 챙겨 외출하세요.');
-  return `<div class="wx"><div class="wt">${pic(c,88)}<div><h2>${d===today?T('今日の仁川','今天的仁川','Incheon today','오늘의 인천'):`${T('仁川の天気','仁川天氣','Incheon weather','인천 날씨')} ${jh(d)}`}</h2><p class="deg">${k} <b>${+hi}<i>°</i></b> / ${+lo}<i>°</i></p><p>${br(wear+gap+wet)}</p></div></div>
-<div class="wd">${ds.slice(1).map(x=>`<div><span>${LANG==='en'?`${+x[0].slice(5,7)}/${+x[0].slice(8)}<small>${md(x[0]).slice(0,3)}</small>`:jh(x[0])}</span>${pic(x[1],44)}<b>${+x[2]}<i>°</i></b><span>${+x[3]}<i>°</i></span><span class="pop">${+x[4]}%</span></div>`).join('')}</div><p class="cr">${T('下の数字は最高、最低、降水確率です。','下方數字為最高溫、最低溫、降雨機率。','Below: high, low, chance of rain or snow.','아래 숫자는 최고·최저 기온, 강수 확률입니다.')}<br>${T(`天気情報：ウェザーニュース（${jh(saved.weather.at)}時点）`,`天氣資訊：Weathernews（${jh(saved.weather.at)}）`,`Weather: Weathernews (as of ${jh(saved.weather.at)})`,`날씨 정보: 웨더뉴스 (${jh(saved.weather.at)} 기준)`)}</p></div>`;
+  return `<div class="wx"><div class="wt">${pic(wx.nowk,88)}<div><h2>${T('今の仁川','現在的仁川','Incheon now','지금 인천')}</h2><p class="deg">${sky(wx.nowk)[0]} <b>${wx.now}<i>°</i></b></p><p>${br(wear+gap+wet)}</p></div></div>
+<div class="wd">${ds.slice(1).map(x=>`<div><span>${LANG==='en'?`${+x[0].slice(5,7)}/${+x[0].slice(8)}<small>${md(x[0]).slice(0,3)}</small>`:jh(x[0])}</span>${pic(x[1],44)}<b>${x[2]}<i>°</i></b><span>${x[3]}<i>°</i></span><span class="pop">${x[4]>=.5?Math.round(x[4])+'mm':'–'}</span></div>`).join('')}</div><p class="cr">${T('下の数字は最高、最低、雨や雪の量です。','下方數字為最高溫、最低溫、雨雪量。','Below: high, low, rain or snow.','아래 숫자는 최고·최저 기온, 비나 눈의 양입니다.')}<br><a href="https://www.met.no/en" target="_blank" rel="noopener" style="color:inherit">${T('天気情報：MET Norway','天氣資訊：MET Norway','Weather data: MET Norway','날씨 정보: MET Norway')}</a>${T('（','（',' (','(')}<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>${T('）','）',')',')')} ${hm}</p></div>`;
 }
 // 内容に空の行があれば、その下は「メニューを見る」の中に入る。■で始まる行は見出し、｜で名前・時間と料金・説明を分ける
 function body(x){
@@ -117,7 +145,7 @@ ${now.length?`<h2>${T('開催中','進行中','On now','진행 중')}</h2><div c
   if(f)$(f)?.focus({preventScroll:true});
 }
 root.addEventListener('click',e=>{const b=e.target.closest('.tabs button');if(b){cat=b.dataset.c;draw()}});
-draw();
+draw();loadWx();
 }
 </script>
 </body>
